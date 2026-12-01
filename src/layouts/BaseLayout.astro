@@ -324,6 +324,8 @@ const pageDescription = (descriptionKey && bakedDe[descriptionKey]) || descripti
        without a ?v= a behaviour change here (e.g. the i18nReady failure path)
        would not reach a returning visitor for up to four hours. -->
   <script is:inline src={versionedAsset('js/i18n.js')}></script>
+  <!-- Holiday looks by date (Christmas, NYE, Easter, 1 August, Halloween); same as Wiedisync. -->
+  <script is:inline defer src={versionedAsset('js/festive.js')}></script>
 </head>
 <body>
   <div class="scroll-progress" aria-hidden="true">

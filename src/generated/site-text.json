@@ -1,4 +1,10 @@
 {
-  "de": {},
-  "en": {}
+  "de": {
+    "homeSubtitle": "KSC Wiedikon — Volleyball und Basketball in Zürich-Wiedikon seit 1982",
+    "indexMetaDescription": "KSC Wiedikon — Volleyball und Basketball in Zürich-Wiedikon seit 1982"
+  },
+  "en": {
+    "homeSubtitle": "KSC Wiedikon — volleyball and basketball in Zürich-Wiedikon since 1982",
+    "indexMetaDescription": "KSC Wiedikon — volleyball and basketball in Zürich-Wiedikon since 1982"
+  }
 }

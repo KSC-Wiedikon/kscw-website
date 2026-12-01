@@ -250,7 +250,8 @@
     document.querySelectorAll('.nav-logo img').forEach(function (img) {
       var cls = img.className;
       img.className = '';
-      decorate(img, cls);
+      // Hat and flag reach ~30% above the crest: move it down so the 64px header doesn't cut them off.
+      decorate(img, cls, theme === 'xmas' || theme === 'aug1' ? 'transform:translateY(15%)' : '');
     });
     // Home hero crest: the wrapper takes its centring margin, the image keeps its size.
     document.querySelectorAll('img.hero-logo').forEach(function (img) {

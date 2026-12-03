@@ -93,7 +93,8 @@
     '.festive-crest>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}' +
     '@keyframes festive-twinkle{50%{transform:scale(.86) rotate(10deg);opacity:.8}}' +
     '.festive-twinkle{transform-box:fill-box;transform-origin:center;animation:festive-twinkle 2.4s ease-in-out infinite}' +
-    '.festive-fx{position:fixed;pointer-events:none;z-index:999}' +
+    // Above the sticky header, below every overlay and modal.
+    '.festive-fx{position:fixed;pointer-events:none;z-index:calc(var(--z-overlay,30) - 1)}' +
     '.festive-bar{display:flex;align-items:center;justify-content:center;gap:10px;color:#fff;font-size:.9rem;padding:8px 48px;position:relative;text-align:center}' +
     '.festive-bar b{font-weight:700}' +
     '.festive-bar button{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;color:#fff;font-size:20px;cursor:pointer;opacity:.85}' +

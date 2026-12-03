@@ -2139,8 +2139,8 @@
     if (!isGuest && (type === 'volleyball' || type === 'basketball') && !(fedHidden && fedHidden.value)) {
       logBlock('blocked: ' + type + ' federation of origin not selected');
       return showFeedback('error', locale === 'de'
-        ? 'Bitte wähle deinen Herkunftsverband — wähle die Schweiz, falls dies deine erste Lizenz ist.'
-        : 'Please select your federation of origin — choose Switzerland if this is your first licence.');
+        ? 'Bitte wähle deinen Herkunftsverband. Ist dies deine erste Lizenz, wähle die Schweiz.'
+        : 'Please select your federation of origin. If this is your first licence, choose Switzerland.');
     }
 
     // "Other cantonal school" picked but no specific school chosen.
@@ -2169,8 +2169,8 @@
       if (!fullPhone) {
         logBlock('blocked: invalid phone number');
         return showFeedback('error', locale === 'de'
-          ? 'Bitte überprüfe die Telefonnummer — sie scheint ungültig zu sein.'
-          : 'Please check the phone number — it does not look like a valid number.');
+          ? 'Bitte überprüfe die Telefonnummer. Sie scheint ungültig zu sein.'
+          : 'Please check the phone number. It does not look like a valid number.');
       }
     }
 
@@ -2184,8 +2184,8 @@
         if (!ahvCanon) {
           logBlock('blocked: invalid AHV number');
           return showFeedback('error', locale === 'de'
-            ? 'Bitte überprüfe die AHV-Nummer (Format 756.XXXX.XXXX.XX) — die Prüfziffer stimmt nicht.'
-            : 'Please check the AHV number (format 756.XXXX.XXXX.XX) — the check digit does not match.');
+            ? 'Bitte überprüfe die AHV-Nummer (Format 756.XXXX.XXXX.XX). Die Prüfziffer stimmt nicht.'
+            : 'Please check the AHV number (format 756.XXXX.XXXX.XX). The check digit does not match.');
         }
       }
     }
@@ -2201,8 +2201,8 @@
     if (!isValidIban(ibanCompact)) {
       logBlock('blocked: invalid IBAN');
       return showFeedback('error', locale === 'de'
-        ? 'Bitte überprüfe die IBAN — sie ist keine gültige Kontonummer.'
-        : 'Please check the IBAN — it is not a valid account number.');
+        ? 'Bitte überprüfe die IBAN. Sie ist keine gültige Kontonummer.'
+        : 'Please check the IBAN. It is not a valid account number.');
     }
 
     setLoading(true);

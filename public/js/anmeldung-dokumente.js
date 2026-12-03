@@ -100,8 +100,8 @@
 
     if (!missingRequired.length) {
       showFeedback('ok', de
-        ? 'Alle erforderlichen Dokumente sind vorhanden — vielen Dank!'
-        : 'All required documents are on file — thank you!');
+        ? 'Alle erforderlichen Dokumente sind vorhanden. Vielen Dank!'
+        : 'All required documents are on file. Thank you!');
       return;
     }
 
@@ -198,7 +198,7 @@
         });
       })
       .then(function (r) {
-        if (!r.ok) throw new Error(de ? 'Übermittlung fehlgeschlagen — bitte später erneut versuchen.' : 'Submission failed — please try again later.');
+        if (!r.ok) throw new Error(de ? 'Übermittlung fehlgeschlagen. Bitte später erneut versuchen.' : 'Submission failed. Please try again later.');
         // Re-render slots with fresh state; keep a success message visible even
         // when only part of the documents was submitted (check() hides feedback,
         // and its complete-case re-shows its own "all on file" confirmation).
@@ -206,8 +206,8 @@
           var stillMissing = current && current.required.some(function (k) { return !current.docs[k]; });
           if (stillMissing) {
             showFeedback('ok', de
-              ? 'Dokumente übermittelt — es fehlen noch weitere Dokumente (siehe unten).'
-              : 'Documents submitted — some documents are still missing (see below).');
+              ? 'Dokumente übermittelt. Es fehlen noch weitere Dokumente (siehe unten).'
+              : 'Documents submitted. Some documents are still missing (see below).');
           }
         });
       })
@@ -227,8 +227,8 @@
     checkBtn.disabled = true;
     return fetch(DIRECTUS_URL + '/kscw/registration/doc-status?reference=' + encodeURIComponent(reference) + '&email=' + encodeURIComponent(email))
       .then(function (r) {
-        if (r.status === 429) throw new Error(de ? 'Zu viele Versuche — bitte in 10 Minuten erneut versuchen.' : 'Too many attempts — please try again in 10 minutes.');
-        if (!r.ok) throw new Error(de ? 'Keine Anmeldung gefunden — bitte Referenznummer und E-Mail prüfen.' : 'No registration found — please check the reference number and email.');
+        if (r.status === 429) throw new Error(de ? 'Zu viele Versuche. Bitte in 10 Minuten erneut versuchen.' : 'Too many attempts. Please try again in 10 minutes.');
+        if (!r.ok) throw new Error(de ? 'Keine Anmeldung gefunden. Bitte Referenznummer und E-Mail prüfen.' : 'No registration found. Please check the reference number and email.');
         return r.json();
       })
       .then(function (data) {

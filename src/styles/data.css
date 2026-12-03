@@ -553,6 +553,11 @@ tr.gt-row-stream > td { background: transparent; }
   border-bottom: 1px solid var(--border);
 }
 .gm-header .chip { margin-right: var(--space-sm); }
+/* Long league names ("Mobiliar Volley Cup — Tour 6, Spiel 2") wrap inside the
+   badge instead of running into the team chip and the close button. */
+.gm-header > div { min-width: 0; }
+.gm-header .badge { white-space: normal; min-width: 0; }
+.gm-header .chip, .gm-close { flex-shrink: 0; }
 .gm-close {
   background: none; border: none; cursor: pointer;
   color: var(--text-muted);

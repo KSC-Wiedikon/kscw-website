@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import de from '../../public/js/i18n/de.json';
 import en from '../../public/js/i18n/en.json';
@@ -32,11 +32,11 @@ function keysUsedOnPage(src: string): string[] {
   return [...found];
 }
 
-/** The `{ folder, file, type, stand }` document rows declared in the frontmatter. */
+/** The `{ key, file, type, stand }` document rows declared in the frontmatter. */
 function docsOnPage(src: string) {
   return [...src.matchAll(
-    /\{\s*key:\s*'([A-Za-z0-9_]+)',\s*folder:\s*'([^']*)',\s*file:\s*'([^']+)',\s*type:\s*'(PDF|PPTX)',\s*stand:\s*'([^']+)'/g,
-  )].map((m) => ({ key: m[1], folder: m[2], file: m[3], type: m[4], stand: m[5] }));
+    /\{\s*key:\s*'([A-Za-z0-9_]+)',\s*file:\s*'([^']+)',\s*type:\s*'(PDF|PPTX)',\s*stand:\s*'([^']+)'/g,
+  )].map((m) => ({ key: m[1], file: m[2], type: m[3], stand: m[4] }));
 }
 
 describe('basketball scorer courses — i18n wiring', () => {
@@ -62,37 +62,30 @@ describe('basketball scorer courses — ProBasket documents', () => {
   const docs = docsOnPage(page);
 
   it('lists every document from the ProBasket share', () => {
-    // 3 basics + 4 digital scoresheet + 5 cheat sheets + 7 training modules.
-    expect(docs).toHaveLength(19);
+    // 3 basics + 4 digital scoresheet + 3 cheat sheets + 4 training modules.
+    expect(docs).toHaveLength(14);
   });
 
   it('gives each document its own i18n key and its own file', () => {
     expect(new Set(docs.map((d) => d.key)).size).toBe(docs.length);
-    expect(new Set(docs.map((d) => `${d.folder}/${d.file}`)).size).toBe(docs.length);
+    expect(new Set(docs.map((d) => d.file)).size).toBe(docs.length);
+  });
+
+  // Every link is a file we host; a typo would 404 silently.
+  it('every listed file exists in public/docs/basketball', () => {
+    expect(docs.filter((d) => !existsSync(resolve(root, 'public/docs/basketball', d.file))).map((d) => d.file)).toEqual([]);
+  });
+
+  // Wiedisync links this exact URL in the duty sign-up dialog and the reminder mail.
+  it('keeps the stable guide URL that wiedisync links to', () => {
+    expect(docs.some((d) => d.file === 'anleitung-digitales-matchblatt-probasket.pdf')).toBe(true);
   });
 
   // CLAUDE.md: every date on this site renders dd.mm.yyyy. ProBasket only dates some
-  // documents to the year, which is why a bare yyyy is allowed — an ISO 2026-07-09
-  // slipping in is not.
+  // documents to the year, which is why a bare yyyy is allowed.
   it('states each version as dd.mm.yyyy or a bare year', () => {
     const bad = docs.filter((d) => !/^(\d{2}\.\d{2}\.\d{4}|\d{4})$/.test(d.stand));
     expect(bad.map((d) => `${d.key}: ${d.stand}`)).toEqual([]);
-  });
-
-  // The links are built by percent-encoding folder and filename into a Nextcloud
-  // `?path=…&files=…` query. Hand-writing a URL instead would skip the encoding and
-  // silently 404 on the eight filenames carrying a space, a '+' or an umlaut.
-  it('builds download URLs through the encoding helper, never inline', () => {
-    expect(page).toContain('function docUrl(');
-    expect(page).toMatch(/encodeURIComponent\(path\)/);
-    expect(page).toMatch(/encodeURIComponent\(file\)/);
-    // No hardcoded /download? link anywhere in the markup.
-    expect(page).not.toMatch(/href="https:\/\/cloud\.probasket\.ch[^"]*\/download\?/);
-  });
-
-  it('keeps ProBasket filenames verbatim, including their typo', () => {
-    // ProBasket's own file is misspelled "Learingtool"; "fixing" it 404s the link.
-    expect(docs.some((d) => d.file === 'Learingtool Registrieren.pdf')).toBe(true);
   });
 });
 

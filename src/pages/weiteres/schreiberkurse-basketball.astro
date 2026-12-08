@@ -5,33 +5,16 @@ import { t } from '../../lib/i18n';
 
 const locale = 'de';
 
-/**
- * ProBasket publishes the officials' documents from a public Nextcloud share
- * rather than from probasket.ch itself. We deep-link into that share instead of
- * vendoring the files: ProBasket revises them (the digital-scoresheet guides
- * were reissued twice in 2026 alone) and a mirrored copy would quietly go stale
- * while still looking authoritative. It also keeps us from re-hosting FIBA and
- * Swiss Basketball material.
- *
- * The share token is part of the public URL printed on probasket.ch/offiziellenwesen.
- * If ProBasket ever rotates it, every link here 404s at once — that is the one
- * failure mode to check when this page is reported broken.
- */
-const PROBASKET_SHARE = 'https://cloud.probasket.ch/index.php/s/ftJ4r337TeXF4Wi';
-const PROBASKET_ROOT = '/Offiziellenwesen';
-
-/** Nextcloud public-share download URL for one file inside the shared folder. */
-function docUrl(folder: string, file: string): string {
-  const path = folder ? `${PROBASKET_ROOT}/${folder}` : PROBASKET_ROOT;
-  return `${PROBASKET_SHARE}/download?path=${encodeURIComponent(path)}&files=${encodeURIComponent(file)}`;
-}
+// Copies of ProBasket's officials documents (cloud.probasket.ch share, Offiziellenwesen).
+// Hosted here under stable names because ProBasket renames files on every revision,
+// which broke every deep link (Dec 2026). Wiedisync links /docs/basketball/anleitung-digitales-matchblatt-probasket.pdf
+// in the duty sign-up dialog and the reminder mail: replace files in place, keep the names.
+const DOCS = '/docs/basketball';
 
 interface Doc {
   /** i18n key for the document title. */
   key: string;
-  /** Sub-folder inside /Offiziellenwesen; empty string = the folder root. */
-  folder: string;
-  /** Exact filename in the share — including ProBasket's own typos. */
+  /** Filename in public/docs/basketball. */
   file: string;
   /** Format badge. Language-neutral, so it needs no dictionary entry. */
   type: 'PDF' | 'PPTX';
@@ -42,40 +25,34 @@ interface Doc {
 }
 
 const basics: Doc[] = [
-  { key: 'bbScorerDocInfo', folder: '', file: '250831_Info_Offizielle.pdf', type: 'PDF', stand: '31.08.2025' },
-  // ProBasket's own filename misspells "Learningtool" — kept verbatim, the share is case- and spelling-exact.
-  { key: 'bbScorerDocElearningReg', folder: '', file: 'Learingtool Registrieren.pdf', type: 'PDF', stand: '2024' },
-  { key: 'bbScorerDocElearningLogin', folder: '', file: 'Learningtool Login.pdf', type: 'PDF', stand: '2024' },
+  { key: 'bbScorerDocInfo', file: 'info-offizielle.pdf', type: 'PDF', stand: '19.10.2026' },
+  { key: 'bbScorerDocElearningReg', file: 'learningtool-registrieren.pdf', type: 'PDF', stand: '2024' },
+  { key: 'bbScorerDocElearningLogin', file: 'learningtool-login.pdf', type: 'PDF', stand: '2024' },
 ];
 
 const scoresheet: Doc[] = [
-  { key: 'bbScorerDocDssPbGuide', folder: 'Digitales Matchblatt - ProBasket', file: 'Anleitung_DSS_PB_260709.pdf', type: 'PDF', stand: '09.07.2026' },
-  { key: 'bbScorerDocDssPbSlides', folder: 'Digitales Matchblatt - ProBasket', file: 'Präsentation_DSS_PB_260709.pptx', type: 'PPTX', stand: '09.07.2026' },
-  { key: 'bbScorerDocDssSbGuide', folder: 'Digitales Matchblatt - Swiss Basketball - Ingame', file: '260201_Anleitung_DSS_NBN23.pdf', type: 'PDF', stand: '01.02.2026' },
-  { key: 'bbScorerDocDssSbSlides', folder: 'Digitales Matchblatt - Swiss Basketball - Ingame', file: '260201_Präsentation_DSS_NBN23.pptx', type: 'PPTX', stand: '01.02.2026' },
+  { key: 'bbScorerDocDssPbGuide', file: 'anleitung-digitales-matchblatt-probasket.pdf', type: 'PDF', stand: '04.10.2026' },
+  { key: 'bbScorerDocDssPbSlides', file: 'praesentation-digitales-matchblatt-probasket.pptx', type: 'PPTX', stand: '04.10.2026' },
+  { key: 'bbScorerDocDssSbGuide', file: 'anleitung-digitales-matchblatt-swiss-basketball.pdf', type: 'PDF', stand: '01.02.2026' },
+  { key: 'bbScorerDocDssSbSlides', file: 'praesentation-digitales-matchblatt-swiss-basketball.pptx', type: 'PPTX', stand: '01.02.2026' },
 ];
 
 const cheatsheets: Doc[] = [
-  { key: 'bbScorerDocSampleSheet', folder: 'Merkblätter', file: '180927_SwissBasketball_Matchblatt_deutsch_2018.10+V3.pdf', type: 'PDF', stand: '27.09.2018' },
-  { key: 'bbScorerDocTimekeeper', folder: 'Merkblätter', file: '1711_Aide-memoire-Chronometre.pdf', type: 'PDF', stand: '2017' },
-  { key: 'bbScorerDocGameClock', folder: 'Merkblätter', file: '1711_ZUSAMMENFASSUNG---Spieluhr.pdf', type: 'PDF', stand: '2017' },
-  { key: 'bbScorerDocShotClock', folder: 'Merkblätter', file: '181010_DocumentOTN_Oct2018_24secondes_deutsch_angepasst T-Foul.pdf', type: 'PDF', stand: '10.10.2018' },
-  { key: 'bbScorerDocFiba', folder: 'Merkblätter', file: '260121_FIBA_Table_Officials_Manual_v6_6a_2025_en.pdf', type: 'PDF', stand: '2025', english: true },
+  { key: 'bbScorerDocGameClock', file: 'zusammenfassung-spieluhr.pdf', type: 'PDF', stand: '16.08.2026' },
+  { key: 'bbScorerDocShotClock', file: 'zusammenfassung-wurfuhr.pdf', type: 'PDF', stand: '16.08.2026' },
+  { key: 'bbScorerDocFiba', file: 'fiba-table-officials-manual.pdf', type: 'PDF', stand: '2026', english: true },
 ];
 
 const modules: Doc[] = [
-  { key: 'bbScorerDocModGeneral', folder: 'Schulungsunterlagen', file: '181017_form_OTR_gen_all.pptx', type: 'PPTX', stand: '2018' },
-  { key: 'bbScorerDocModDigitalPdf', folder: 'Schulungsunterlagen', file: '190910_form_OTR_feuille_all_DM.pdf', type: 'PDF', stand: '10.09.2019' },
-  { key: 'bbScorerDocModDigitalPpt', folder: 'Schulungsunterlagen', file: '190910_form_OTR_feuille_all_DM.pptx', type: 'PPTX', stand: '10.09.2019' },
-  { key: 'bbScorerDocModPaper', folder: 'Schulungsunterlagen', file: '181017_form_OTR_feuille_all.pptx', type: 'PPTX', stand: '2018' },
-  { key: 'bbScorerDocModTimekeeper', folder: 'Schulungsunterlagen', file: '181017_form_OTR_chrono_all.pptx', type: 'PPTX', stand: '2018' },
-  { key: 'bbScorerDocModShotClockPdf', folder: 'Schulungsunterlagen', file: '181017_OTR_Modul_24+Sek.Uhr_angepasst T-Foul.pdf', type: 'PDF', stand: '17.10.2018' },
-  { key: 'bbScorerDocModShotClockPpt', folder: 'Schulungsunterlagen', file: '181017_form_OTR_24_all_angepasst T-Foul.pptx', type: 'PPTX', stand: '17.10.2018' },
+  { key: 'bbScorerDocModGeneral', file: 'modul-allgemein.pptx', type: 'PPTX', stand: '16.08.2026' },
+  { key: 'bbScorerDocModScorer', file: 'modul-anschreiber.pptx', type: 'PPTX', stand: '16.08.2026' },
+  { key: 'bbScorerDocModTimekeeper', file: 'modul-zeitnehmer.pptx', type: 'PPTX', stand: '16.08.2026' },
+  { key: 'bbScorerDocModShotClock', file: 'modul-wurfuhr.pptx', type: 'PPTX', stand: '16.08.2026' },
 ];
 
 const groups: { titleKey: string; icon: string; docs: Doc[] }[] = [
-  { titleKey: 'bbScorerGroupBasics', icon: 'compass', docs: basics },
   { titleKey: 'bbScorerGroupSheet', icon: 'tablet', docs: scoresheet },
+  { titleKey: 'bbScorerGroupBasics', icon: 'compass', docs: basics },
   { titleKey: 'bbScorerGroupCheatsheets', icon: 'bookmark', docs: cheatsheets },
   { titleKey: 'bbScorerGroupTraining', icon: 'presentation', docs: modules },
 ];
@@ -203,7 +180,7 @@ const PROBASKET_OFFICIALS_URL = 'https://www.probasket.ch/offiziellenwesen';
               <ul class="doc-list">
                 {group.docs.map((doc) => (
                   <li>
-                    <a class="doc-link" href={docUrl(doc.folder, doc.file)} target="_blank" rel="noopener noreferrer">
+                    <a class="doc-link" href={`${DOCS}/${doc.file}`} target="_blank" rel="noopener noreferrer">
                       <i data-lucide="download" class="doc-icon" aria-hidden="true"></i>
                       <span class="doc-text">
                         <span class="doc-title" data-i18n={doc.key}>{t(locale, doc.key)}</span>

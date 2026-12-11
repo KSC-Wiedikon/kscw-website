@@ -34,7 +34,8 @@ export default defineConfig({
     },
     {
       name: 'mobile',
-      use: { ...devices['Pixel 5'], viewport: { width: 375, height: 667 } },
+      // screen too: Playwright 1.64+ forwards the Pixel 5 screen size from the device descriptor.
+      use: { ...devices['Pixel 5'], viewport: { width: 375, height: 667 }, screen: { width: 375, height: 667 } },
     },
   ],
 });

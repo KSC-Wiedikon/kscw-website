@@ -23,7 +23,7 @@
     "astro": "^7.5.0"
   },
   "devDependencies": {
-    "@playwright/test": "^1.59.1",
-    "vitest": "^4.1.12"
+    "@playwright/test": "~1.65.2",
+    "vitest": "^5.1.2"
   }
 }

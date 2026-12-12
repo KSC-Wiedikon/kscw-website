@@ -529,7 +529,18 @@ try {
         var sort = isUpcoming ? 'date,time' : '-date,-time';
         return DIRECTUS_URL + '/items/games?fields=' + encodeURIComponent(gameFields)
           // 8, not 5: a derby's two rows collapse into one (mergeDerbies).
-          + '&sort=' + sort + '&limit=8&filter=' + encodeURIComponent(JSON.stringify(filter));
+          // Upcoming: 60 so a packed tournament weekend fits (firstGameDays).
+          + '&sort=' + sort + '&limit=' + (isUpcoming ? 60 : 8) + '&filter=' + encodeURIComponent(JSON.stringify(filter));
+      }
+
+      // Upcoming list: every game of the next 2 game days (a tournament day has
+      // more than 5), and at least 5 rows when those days are quiet.
+      function firstGameDays(games, days, min) {
+        var dates = [];
+        return games.filter(function(g, i) {
+          if (dates.indexOf(g.date) < 0) dates.push(g.date);
+          return i < min || dates.indexOf(g.date) < days;
+        });
       }
 
       // Fill an unsynced game with the hall scoreboard's score (provisional —
@@ -564,7 +575,10 @@ try {
             fetches.push(
               fetch(buildGameUrl(sport, dir))
                 .then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-                .then(function(data) { cachedGames[dir][sport] = mergeDerbies((data.data || []).map(mapGame)).slice(0, 5); })
+                .then(function(data) {
+                  var games = mergeDerbies((data.data || []).map(mapGame));
+                  cachedGames[dir][sport] = dir === 'upcoming' ? firstGameDays(games, 2, 5) : games.slice(0, 5);
+                })
                 .catch(function(err) { cachedGames[dir][sport] = []; console.warn('Failed to fetch games:', err); })
             );
           });

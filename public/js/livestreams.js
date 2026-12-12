@@ -38,8 +38,24 @@
     return n;
   }
 
-  function todayZurich() {
-    return new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Zurich' });
+  // Minutes since epoch of a Zurich wall-clock time; both sides of a comparison use it.
+  function wallMinutes(date, time) {
+    var d = String(date).slice(0, 10).split('-'), t = String(time || '00:00').split(':');
+    return Date.UTC(+d[0], d[1] - 1, +d[2], +t[0] || 0, +t[1] || 0) / 60000;
+  }
+
+  function nowZurichMinutes() {
+    var s = new Date().toLocaleString('sv-SE', { timeZone: 'Europe/Zurich' }); // "YYYY-MM-DD HH:MM:SS"
+    return wallMinutes(s.slice(0, 10), s.slice(11, 16));
+  }
+
+  // "Live" only from 30 min before first serve to 3 h after; before that the stream is
+  // just scheduled — a red "Livestream" badge days ahead read as "on air now".
+  // shortcut: judged at page load, a page left open over kick-off needs a reload.
+  function isLiveNow(s) {
+    if (!s.date || !s.time) return false;
+    var diff = nowZurichMinutes() - wallMinutes(s.date, s.time);
+    return diff >= -30 && diff <= 180;
   }
 
   function formatDate(iso) {
@@ -57,16 +73,16 @@
   function card(s) {
     var links = (s.links || []).filter(function (l) { return l && safeUrl(l.url); });
     if (!links.length) return null;
-    var isToday = s.date === todayZurich();
+    var live = isLiveNow(s);
 
-    var c = el('article', 'stream-card' + (isToday ? ' stream-card--today' : ''));
+    var c = el('article', 'stream-card' + (live ? ' stream-card--live' : ''));
 
     var head = el('div', 'stream-card-head');
     var badge = el('span', 'stream-badge');
-    badge.appendChild(el('span', 'live-dot'));
-    badge.appendChild(isToday
-      ? i18nEl('span', '', 'livestreamToday', 'Heute live')
-      : i18nEl('span', '', 'livestreamBadge', 'Livestream'));
+    if (live) badge.appendChild(el('span', 'live-dot'));
+    badge.appendChild(live
+      ? i18nEl('span', '', 'livestreamLive', 'Jetzt live')
+      : i18nEl('span', '', 'livestreamScheduled', 'Livestream geplant'));
     head.appendChild(badge);
     head.appendChild(el('span', 'stream-when', formatDate(s.date) + (s.time ? ' · ' + s.time : '')));
     c.appendChild(head);
@@ -82,7 +98,7 @@
 
     var actions = el('div', 'stream-actions');
     links.forEach(function (l, i) {
-      var a = el('a', i === 0 ? 'btn btn-sm stream-watch' : 'btn btn-sm btn-outline');
+      var a = el('a', i === 0 && live ? 'btn btn-sm stream-watch' : 'btn btn-sm btn-outline');
       a.href = safeUrl(l.url);
       a.target = '_blank';
       a.rel = 'noopener noreferrer';

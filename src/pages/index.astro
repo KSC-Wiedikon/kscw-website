@@ -535,6 +535,18 @@ try {
 
       var GAMES_FETCH_LIMIT = 60;
 
+      // Upcoming drops a game 2 h after kickoff (owner 12.12.2026): until the result
+      // syncs it is still `scheduled` and dated today. Zurich wall clock, like `today`;
+      // a late game whose 2 h run past midnight simply stays until the day changes.
+      var ENDED_AFTER_MIN = 120;
+      function startedLongAgo(g) {
+        if (String(g.date || '').slice(0, 10) !== today || !g.time) return false;
+        var k = String(g.time).split(':'), n = new Date().toLocaleTimeString('en-GB', { timeZone: 'Europe/Zurich', hour12: false }).split(':');
+        var kickoff = parseInt(k[0], 10) * 60 + parseInt(k[1], 10);
+        var now = parseInt(n[0], 10) * 60 + parseInt(n[1], 10);
+        return !isNaN(kickoff) && now >= kickoff + ENDED_AFTER_MIN;
+      }
+
       // Upcoming and recent results: whole game days only (a day is never cut
       // after some of its games), at least 2 days and at least 5 games.
       // `fetched` = rows the API returned: when it hit the limit the last day
@@ -586,7 +598,9 @@ try {
                 .then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
                 .then(function(data) {
                   var rows = data.data || [];
-                  cachedGames[dir][sport] = wholeGameDays(mergeDerbies(rows.map(mapGame)), rows.length);
+                  var games = rows.map(mapGame);
+                  if (dir === 'upcoming') games = games.filter(function(g) { return !startedLongAgo(g); });
+                  cachedGames[dir][sport] = wholeGameDays(mergeDerbies(games), rows.length);
                 })
                 .catch(function(err) { cachedGames[dir][sport] = []; console.warn('Failed to fetch games:', err); })
             );

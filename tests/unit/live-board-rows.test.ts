@@ -34,6 +34,8 @@ function load(file: string, extra: Record<string, unknown> = {}) {
 const live = load('live-now.js').KSCWLiveNow as {
   pick: (rows: Row[] | null, now: number) => Row | null;
   hrefFor: (channel: string) => string;
+  liveGames: (rows: Row[] | null, now: number) => Record<string, Row>;
+  oriented: (row: Row, game: Row) => { sets: number[]; points: number[] };
 };
 const pending = load('pending-results.js').KSCWPendingResults as {
   liveScore: (game: Row, rows: Row[]) => { home: number; away: number; sets: Array<{ home: number; away: number }> } | null;
@@ -76,6 +78,25 @@ const hist = (over: Row): Row => ({
   finished_at: '2026-10-23T19:40:00Z', game_id: null, ...over,
 });
 const GAME = { ids: [455], date: '2026-10-23', homeTeam: 'KSC Wiedikon H3', awayTeam: 'VBC Einsiedeln H1', sport: 'volleyball' };
+
+describe('live-now.js game rows (score in the game list)', () => {
+  it('only fresh, started game rows count, keyed by games.id', () => {
+    const rows = [
+      liveRow({ channel: 'game-806', source: 'board:kscw' }),
+      liveRow({ channel: 'kscw' }), // the board's own row is not a game
+      liveRow({ channel: 'game-497', date_updated: ago(20 * 60 * 1000 + 1) }), // switched off mid-match
+      liveRow({ channel: 'game-412', status: 'final' }),
+      liveRow({ channel: 'game-500', points_a: 0, points_b: 0 }), // warm-up
+    ];
+    expect(Object.keys(live.liveGames(rows, NOW))).toEqual(['806']);
+  });
+
+  it('orients to the row: home first, whichever side the board has KSCW on', () => {
+    const r = liveRow({ team_a_name: 'KSC WIEDIKON H1', team_b_name: 'VBC SURSEE', points_a: 18, points_b: 15, sets_won_a: 1, sets_won_b: 0 });
+    expect(live.oriented(r, { homeTeam: 'KSC Wiedikon H1', awayTeam: 'VBC Sursee' })).toEqual({ sets: [1, 0], points: [18, 15] });
+    expect(live.oriented(r, { homeTeam: 'VBC Sursee', awayTeam: 'KSC Wiedikon H1' })).toEqual({ sets: [0, 1], points: [15, 18] });
+  });
+});
 
 describe('pending-results.js liveScore', () => {
   it("the row with the game's id wins, home/away as archived", () => {

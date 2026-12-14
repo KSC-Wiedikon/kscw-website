@@ -304,6 +304,8 @@ try {
         var tr = document.createElement('tr');
         tr.className = 'fade-in';
         tr._gameData = game; // store for click handler
+        // live-now.js puts a running board score into rows by games.id (a derby has two)
+        tr.dataset.gameIds = (game.derbyTeams ? game.derbyTeams.map(function(d) { return d.id; }) : [game.id]).join(',');
 
         var isHome = game.isHome;
 

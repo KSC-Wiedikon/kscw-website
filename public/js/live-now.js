@@ -26,7 +26,7 @@
   var POLL_MS = 30000;
   var STALE_MS = 20 * 60 * 1000;
   var URL_ = DIRECTUS_URL + '/items/live_scores?limit=20&filter[status][_eq]=live&sort=-date_updated'
-    + '&fields=channel,status,team_a_short,team_b_short,points_a,points_b,date_updated,ts,source,set_results';
+    + '&fields=channel,status,team_a_name,team_b_name,team_a_short,team_b_short,points_a,points_b,sets_won_a,sets_won_b,date_updated,ts,source,set_results';
 
   // Directus only stamps date_updated on an update, so a row created once and never
   // written again goes by its ts. Read as "just now", the board's one stray point kept
@@ -38,13 +38,7 @@
 
   /** The one live row to show, or null (same rules as wiedisync's pickLiveNow). */
   function pick(rows, now) {
-    var live = (rows || []).filter(function (r) {
-      if (!r || r.status !== 'live') return false;
-      // Nothing to watch yet: a set-up board or a warm-up, at 0:0 with no finished set.
-      if (!Number(r.points_a) && !Number(r.points_b) && !(Array.isArray(r.set_results) && r.set_results.length)) return false;
-      var t = updatedMs(r);
-      return !isFinite(t) || now - t <= STALE_MS;
-    });
+    var live = (rows || []).filter(function (r) { return isFresh(r, now); });
     var mirrored = {};
     live.forEach(function (r) {
       var src = String(r.source || '');
@@ -96,20 +90,127 @@
     if (pill) { pill.remove(); pill = null; }
   }
 
+  // ── Running score in game-list rows ──
+  // A board that knows the fixture writes the game's own row (`game-<id>`); every
+  // game table row carries its games.id(s) in data-game-ids (index.astro, team-page.js).
+  // Those rows then show the score and link to /live, instead of sitting there
+  // as "upcoming" for the whole match.
+  function isFresh(r, now) {
+    if (!r || r.status !== 'live') return false;
+    // Nothing to watch yet: a set-up board or a warm-up, at 0:0 with no finished set.
+    if (!Number(r.points_a) && !Number(r.points_b) && !(Array.isArray(r.set_results) && r.set_results.length)) return false;
+    var t = updatedMs(r);
+    return !isFinite(t) || now - t <= STALE_MS;
+  }
+
+  function norm(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9äöüéèà]/g, ''); }
+
+  /** { gameId: row } for game rows live right now. */
+  function liveGames(rows, now) {
+    var out = {};
+    (rows || []).forEach(function (r) {
+      var m = /^game-(\d+)$/.exec(String(r && r.channel || ''));
+      if (m && isFresh(r, now)) out[m[1]] = r;
+    });
+    return out;
+  }
+
+  /** The row's score oriented home/away: { sets: [home, away], points: [home, away] }. */
+  function oriented(r, game) {
+    var home = norm(game && game.homeTeam), away = norm(game && game.awayTeam);
+    var a = norm(r.team_a_name), b = norm(r.team_b_name);
+    var swapped = !!home && (b === home || a === away);
+    var sets = [Number(r.sets_won_a) || 0, Number(r.sets_won_b) || 0];
+    var pts = [Number(r.points_a) || 0, Number(r.points_b) || 0];
+    return swapped ? { sets: sets.reverse(), points: pts.reverse() } : { sets: sets, points: pts };
+  }
+
+  var live = {};
+  var fedOf = {}; // games.id → federation game number, for team pages (data-fed-ids)
+
+  // Only while something is live and the page has team-page rows: one small lookup.
+  function loadFedIds() {
+    var missing = Object.keys(live).filter(function (id) { return !(id in fedOf); });
+    if (!missing.length || !document.querySelector('tr[data-fed-ids]')) return Promise.resolve();
+    var filter = encodeURIComponent(JSON.stringify({ id: { _in: missing } }));
+    return fetch(DIRECTUS_URL + '/items/games?fields=id,game_id&limit=20&filter=' + filter)
+      .then(function (r) { return r.ok ? r.json() : { data: [] }; })
+      .then(function (j) {
+        missing.forEach(function (id) { fedOf[id] = null; });
+        ((j && j.data) || []).forEach(function (g) { fedOf[String(g.id)] = g.game_id ? String(g.game_id) : null; });
+      })
+      .catch(function () {});
+  }
+
+  /** The live games.id for a table row, or null. */
+  function liveIdFor(tr) {
+    var ids = (tr.dataset.gameIds || '').split(',');
+    for (var k = 0; k < ids.length; k++) if (ids[k] && live[ids[k]]) return ids[k];
+    var fed = tr.dataset.fedIds;
+    if (fed) for (var id in live) if (fedOf[id] && fedOf[id] === fed) return id;
+    return null;
+  }
+
+  function decorate() {
+    var trs = document.querySelectorAll('tr[data-game-ids], tr[data-fed-ids]');
+    for (var i = 0; i < trs.length; i++) {
+      var tr = trs[i];
+      var cell = tr.querySelector('.gt-score');
+      var old = tr.querySelector('.gt-live');
+      var id = liveIdFor(tr);
+      if (!id || !cell) {
+        if (old) { old.remove(); tr.classList.remove('gt-row-live'); }
+        continue;
+      }
+      var s = oriented(live[id], tr._gameData);
+      var key = id + '|' + s.sets.join(':') + '|' + s.points.join(':');
+      if (old && old.dataset.key === key) continue; // unchanged: no DOM write, so the observer stays quiet
+      var a = old || document.createElement('a');
+      if (!old) {
+        a.className = 'gt-live';
+        // the row itself opens the game modal; this link goes to /live instead
+        a.addEventListener('click', function (e) { e.stopPropagation(); });
+        cell.appendChild(a);
+        tr.classList.add('gt-row-live');
+      }
+      a.dataset.key = key;
+      a.href = hrefFor('game-' + id);
+      a.textContent = '';
+      a.appendChild(span('live-dot'));
+      a.appendChild(span('gt-live-sets')).textContent = s.sets[0] + ':' + s.sets[1];
+      a.appendChild(span('gt-live-points')).textContent = s.points[0] + ':' + s.points[1];
+      a.setAttribute('aria-label', tr('liveStatusLive', 'Live') + ' ' + s.sets[0] + ':' + s.sets[1] + ', ' + s.points[0] + ':' + s.points[1]);
+    }
+  }
+
   function poll() {
     if (document.visibilityState === 'hidden') return;
     fetch(URL_, { cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (j) {
-        var row = pick(j && j.data, Date.now());
+        var rows = j && j.data;
+        var row = pick(rows, Date.now());
         if (row) show(row); else hide();
+        live = liveGames(rows, Date.now());
+        decorate();
+        return loadFedIds().then(decorate);
       })
       // Best-effort: a network blip or missing permission just means no pill.
-      .catch(hide);
+      .catch(function () { hide(); live = {}; decorate(); });
+  }
+
+  // Game tables render after their own fetch; decorate them when they appear.
+  if (window.MutationObserver) {
+    var queued = false;
+    new MutationObserver(function () {
+      if (queued || !Object.keys(live).length) return;
+      queued = true;
+      setTimeout(function () { queued = false; decorate(); loadFedIds().then(decorate); }, 50);
+    }).observe(document.documentElement, { childList: true, subtree: true });
   }
 
   // For the unit test (tests/unit/live-now.test.ts); harmless on the page.
-  window.KSCWLiveNow = { pick: pick, hrefFor: hrefFor };
+  window.KSCWLiveNow = { pick: pick, hrefFor: hrefFor, liveGames: liveGames, oriented: oriented };
 
   poll();
   setInterval(poll, POLL_MS);

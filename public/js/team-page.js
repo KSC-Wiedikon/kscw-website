@@ -1202,6 +1202,8 @@
     var tr = document.createElement('tr');
     var modalGame = toModalGame(g, teamData);
     tr._gameData = modalGame;
+    // live-now.js: running board score. This feed has the federation number, not games.id.
+    if (g.game_id) tr.dataset.fedIds = String(g.game_id);
 
     // Date (+ trophy for cup fixtures — see the homepage table for why the
     // marker lives in the date cell)

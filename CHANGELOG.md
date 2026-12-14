@@ -2,6 +2,13 @@
 
 All notable changes to the KSC Wiedikon website. This file is the curated, user-facing release record (semver); the same notes appear on the site's feedback page (DE + EN). For commit-level detail see `git log`.
 
+## [1.39.0] — 2026-12-14
+
+### Livestream geplant oder live
+- **Livestream**: Vor dem Spiel heisst ein Livestream «Livestream geplant». Rot mit «Jetzt live» wird er erst ab 30 Minuten vor Spielbeginn.
+- **Spielstand in der Spielliste**: Läuft ein Spiel auf der Anzeigetafel, zeigt seine Zeile unter «Nächste Spiele» und auf den Teamseiten die Sätze und den Punktestand des laufenden Satzes, mit Link zur Live-Seite.
+- **Ganze Spieltage**: «Nächste Spiele» und «Letzte Resultate» zeigen ganze Spieltage, mindestens zwei und mindestens fünf Spiele. Ein Turniertag wird nicht mehr nach fünf Spielen abgeschnitten.
+
 ## [1.38.1] — 2026-11-07
 
 ### Beendet heisst beendet

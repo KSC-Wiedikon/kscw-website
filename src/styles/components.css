@@ -54,7 +54,7 @@
   cursor: pointer;
 }
 .btn:active {
-  transform: scale(0.99);
+  transform: scale(0.97);
 }
 /* 2px ring in the readable brand tint (--accent-text: brand blue in light, its
    light tint on the dark theme, where the fill blue is only 2.65:1). */
@@ -872,7 +872,7 @@ a.card:hover,
   box-shadow: 0 2px 4px rgba(0,0,0,0.2), 0 12px 24px -8px rgba(0,0,0,0.4);
 }
 .sport-btn:active {
-  transform: scale(0.99);
+  transform: scale(0.97);
 }
 .sport-btn-icon {
   width: 24px;

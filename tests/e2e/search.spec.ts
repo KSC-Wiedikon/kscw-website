@@ -78,6 +78,10 @@ test.describe('intent words reach the right page', () => {
     ['beitrag', '/weiteres/mitgliedschaft'],
     ['kinder', '/basketball/teams/nachwuchs'],
     ['anmelden', '/weiteres/anmeldung'],
+    // accents and umlauts fold on both sides: typed with or without them
+    ['beiträge', '/weiteres/mitgliedschaft'],
+    ['beitrage', '/weiteres/mitgliedschaft'],
+    ['mädchen', '/basketball/teams/nachwuchs'],
   ];
 
   for (const [query, expected] of cases) {

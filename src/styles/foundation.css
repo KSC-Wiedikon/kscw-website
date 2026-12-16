@@ -160,9 +160,14 @@
   --font-features: "cv02", "cv03", "cv04", "cv11";
 
   /* Transitions */
-  --transition-fast: 150ms ease;
-  --transition-base: 250ms ease;
-  --transition-slow: 400ms ease;
+  /* Motion tokens (ui-polish): strong ease-out for entrances and taps,
+     ease-in-out for things that move while already on screen, drawer curve for
+     panels. Durations: tap 150, menu in 200 / out 150, reveal 300. */
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
+  --transition-fast: 150ms var(--ease-out-strong);
+  --transition-base: 250ms var(--ease-out-strong);
+  --transition-slow: 400ms var(--ease-out-strong);
 
   /* Z-Index Scale */
   --z-base: 1;
@@ -198,8 +203,8 @@
   --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.3), 0 4px 6px -4px rgba(0,0,0,0.2);
   --shadow-xl: 0 20px 25px -5px rgba(0,0,0,0.4), 0 8px 10px -6px rgba(0,0,0,0.2);
   /* svrz_rc foundation tokens — dark twins. The dark neutrals above do not move. */
-  --shadow-card: 0 1px 2px -1px rgba(0,0,0,.4), 0 6px 20px -8px rgba(0,0,0,.55);
-  --shadow-card-lg: 0 2px 4px -2px rgba(0,0,0,.45), 0 16px 40px -12px rgba(0,0,0,.6);
+  --shadow-card: 0 1px 2px -1px rgba(0,0,0,.4), 0 6px 20px -8px rgba(0,0,0,.55), inset 0 1px 0 rgb(255 255 255 / .05);
+  --shadow-card-lg: 0 2px 4px -2px rgba(0,0,0,.45), 0 16px 40px -12px rgba(0,0,0,.6), inset 0 1px 0 rgb(255 255 255 / .05);
   --hairline: rgba(45, 58, 82, 0.7);   /* --border at 70% */
   --border-strong: #3a4a66;            /* control borders (inputs, selects) */
   --selected-bg: #e2e8f0;
@@ -525,6 +530,9 @@ h1, h2, h3, h4, h5, h6 {
   letter-spacing: -0.01em;
 }
 h1, h2 { letter-spacing: -0.02em; }
+/* Balanced headlines: no one-word last lines; digits line up in tables and times. */
+h1, h2, h3, h4 { text-wrap: balance; }
+td, th, time, output { font-variant-numeric: tabular-nums; }
 
 /* ── Layout ────────────────────────────────────────────────── */
 .container {

@@ -1002,15 +1002,34 @@ tr.gt-row-live > td { background: transparent; }
   transform: rotate(180deg);
 }
 .accordion-content {
-  max-height: 0;
+  /* Height auto: the row animates 0fr -> 1fr, so any content height works and
+     nothing is clipped at a magic max-height. visibility drops the collapsed
+     body out of the tab order once the close finishes. */
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows 250ms var(--ease-in-out-strong), visibility 0s linear 250ms;
+}
+.accordion-content > * {
+  min-height: 0;
   overflow: hidden;
-  transition: max-height var(--transition-slow);
 }
 .accordion-item.open .accordion-content {
-  max-height: 2000px;
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition-delay: 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .accordion-content { transition: none; }
 }
 .accordion-body {
-  padding: 0 1.5rem 1.5rem;
+  padding: 0 1.5rem;
+}
+/* Bottom space as a pseudo-element: a padded grid item cannot collapse to 0. */
+.accordion-body::after {
+  content: '';
+  display: block;
+  height: 1.5rem;
 }
 .accordion-desc {
   color: var(--text-secondary);

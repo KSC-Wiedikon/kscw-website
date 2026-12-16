@@ -31,6 +31,7 @@ if (statElements.length) {
       } else {
         // Hold the glow briefly so it's perceptible, then fade out via CSS transition.
         setTimeout(() => el.classList.remove('counting'), 250);
+        el.classList.add('stat-pop');
       }
     }
 

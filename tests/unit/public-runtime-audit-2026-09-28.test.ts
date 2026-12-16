@@ -174,6 +174,34 @@ describe('F-29 — Sentry never receives query strings', () => {
   });
 });
 
+describe('Sentry stays quiet under automation and on cut-short page transitions', () => {
+  function initCalls(nav: Record<string, unknown>) {
+    const script = inlineScripts().find((s) => s.includes('Sentry.init'))!;
+    let calls = 0;
+    const Sentry = { init() { calls++; } };
+    new Function('Sentry', 'location', 'navigator', 'document', script)(
+      Sentry, { hostname: 'localhost', origin: 'http://localhost:4322' }, nav, { getElementById: () => null },
+    );
+    return calls;
+  }
+
+  it('does not start Sentry in a WebDriver-controlled browser (Playwright)', () => {
+    expect(initCalls({ userAgent: 'Mozilla/5.0', webdriver: true })).toBe(0);
+  });
+
+  it('still starts it for real visitors', () => {
+    expect(initCalls({ userAgent: 'Mozilla/5.0' })).toBe(1);
+  });
+
+  it('drops aborted or skipped view transitions', () => {
+    const ignore: (string | RegExp)[] = sentryOptions('kscw.ch').ignoreErrors;
+    const hit = (msg: string) => ignore.some((p) => (typeof p === 'string' ? msg.includes(p) : p.test(msg)));
+    expect(hit('InvalidStateError: Transition was aborted because of invalid state. ViewTransition opt-in disabled')).toBe(true);
+    expect(hit('AbortError: Transition was skipped')).toBe(true);
+    expect(hit('TypeError: Cannot read properties of undefined')).toBe(false);
+  });
+});
+
 describe('F-41 — previews are not production', () => {
   it('tags only the live hosts as production', () => {
     expect(sentryOptions('kscw.ch').environment).toBe('production');

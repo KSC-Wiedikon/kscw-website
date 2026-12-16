@@ -176,7 +176,11 @@ test.describe('/live up next', () => {
   });
 
   test('a warm-up an hour old is still up next', async ({ page }) => {
-    await stubLive(page, { ...READY, date_updated: new Date(Date.now() - 60 * 60 * 1000).toISOString() });
+    // isUpNext counts the Zurich day, so "an hour ago" must not cross midnight: pin the
+    // page clock to midday (unpinned, this failed every night between 00:00 and 01:00).
+    const now = new Date('2026-12-16T13:00:00Z'); // 14:00 in Zurich
+    await page.clock.setFixedTime(now);
+    await stubLive(page, { ...READY, date_updated: new Date(now.getTime() - 60 * 60 * 1000).toISOString() });
     await stubGames(page, []);
     await gotoWithLang(page, '/live', 'de');
     await expect(page.locator('.live-next')).toBeVisible();

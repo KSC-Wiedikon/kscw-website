@@ -319,7 +319,10 @@ const pageDescription = (descriptionKey && bakedDe[descriptionKey]) || descripti
             /^Non-Error promise rejection captured/,
             // A page transition cut short (a second click, a closed tab, a page
             // that does not opt in) is not a bug: the navigation still happens.
-            /Transition was (aborted|skipped)/,
+            // Chrome words it as "Transition was aborted/skipped" or "Skipping view
+            // transition because skipTransition() was called" (cross-document,
+            // raised by the browser itself; no code of ours starts one).
+            /Transition was (aborted|skipped)|Skipping view transition/,
           ],
           // Chrome on iOS injects its own minified scripts (translate, autofill)
           // and WebKit attributes their frames to the document URL, so they pass

@@ -62,6 +62,9 @@
   // ── Unhandled promise rejections ─────────────────────────────────
   window.addEventListener('unhandledrejection', function (e) {
     var msg = e.reason instanceof Error ? e.reason.message : String(e.reason || 'Promise rejected')
+    // A cut-short page transition (Chrome's cross-document view transition) is not
+    // a bug: the navigation still happens. Same filter as Sentry in BaseLayout.
+    if (/Transition was (aborted|skipped)|Skipping view transition/.test(msg)) return
     var stack = e.reason instanceof Error ? e.reason.stack : null
     send({
       event: 'unhandled_rejection',

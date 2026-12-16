@@ -127,6 +127,27 @@ const pageDescription = (descriptionKey && bakedDe[descriptionKey]) || descripti
     })();
   </script>
   <script is:inline>
+    // A Directus picture that cannot load (file deleted, 403) must not leave a broken
+    // image with its alt text on an empty block: drop the team photo block, and the
+    // news card image so the gradient placeholder shows. Error events do not bubble,
+    // hence capture; images that failed before this ran are caught on DOMContentLoaded.
+    (function () {
+      function drop(img) {
+        var box = img.closest('.team-photo-wrapper, .card-img-placeholder');
+        if (!box) return;
+        if (box.classList.contains('team-photo-wrapper')) box.remove(); else img.remove();
+      }
+      document.addEventListener('error', function (e) {
+        if (e.target && e.target.tagName === 'IMG') drop(e.target);
+      }, true);
+      document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('.team-photo-wrapper img, .card-img-placeholder img').forEach(function (img) {
+          if (img.complete && img.naturalWidth === 0) drop(img);
+        });
+      });
+    })();
+  </script>
+  <script is:inline>
     // Pre-paint: apply saved theme + language before first paint.
     // Page HTML is server-rendered in German; the i18n engine swaps to English
     // in place. Mirror detectLang() here: an explicit saved choice wins, else

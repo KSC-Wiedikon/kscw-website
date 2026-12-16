@@ -127,6 +127,27 @@ const pageDescription = (descriptionKey && bakedDe[descriptionKey]) || descripti
     })();
   </script>
   <script is:inline>
+    // A Directus picture that cannot load (file deleted, 403) must not leave a broken
+    // image with its alt text on an empty block: drop the team photo block, and the
+    // news card image so the gradient placeholder shows. Error events do not bubble,
+    // hence capture; images that failed before this ran are caught on DOMContentLoaded.
+    (function () {
+      function drop(img) {
+        var box = img.closest('.team-photo-wrapper, .card-img-placeholder');
+        if (!box) return;
+        if (box.classList.contains('team-photo-wrapper')) box.remove(); else img.remove();
+      }
+      document.addEventListener('error', function (e) {
+        if (e.target && e.target.tagName === 'IMG') drop(e.target);
+      }, true);
+      document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('.team-photo-wrapper img, .card-img-placeholder img').forEach(function (img) {
+          if (img.complete && img.naturalWidth === 0) drop(img);
+        });
+      });
+    })();
+  </script>
+  <script is:inline>
     // Pre-paint: apply saved theme + language before first paint.
     // Page HTML is server-rendered in German; the i18n engine swaps to English
     // in place. Mirror detectLang() here: an explicit saved choice wins, else
@@ -228,6 +249,10 @@ const pageDescription = (descriptionKey && bakedDe[descriptionKey]) || descripti
     // The SDK is async now, so it may already be here (memory/disk cache) or land
     // later. Init on whichever happens, and never on neither.
     (function () {
+      // Automated browsers (the Playwright suite, locally and in CI) never report:
+      // the tests fake failures and cut navigations short on purpose, and every
+      // event here mails the owner. Same switch as public/js/error-logger.js.
+      if (navigator.webdriver && !(typeof window !== 'undefined' && window.__kscwReportUnderAutomation)) return;
       function initSentry() {
         if (typeof Sentry === 'undefined') return;
         // Query strings and fragments carry personal data on this site: the
@@ -292,6 +317,9 @@ const pageDescription = (descriptionKey && bakedDe[descriptionKey]) || descripti
             'NetworkError',
             'Load failed',
             /^Non-Error promise rejection captured/,
+            // A page transition cut short (a second click, a closed tab, a page
+            // that does not opt in) is not a bug: the navigation still happens.
+            /Transition was (aborted|skipped)/,
           ],
           // Chrome on iOS injects its own minified scripts (translate, autofill)
           // and WebKit attributes their frames to the document URL, so they pass

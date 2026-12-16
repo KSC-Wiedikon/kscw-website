@@ -890,6 +890,8 @@
         ? photoId
         : DIRECTUS_URL + '/assets/' + photoId + '?width=200&quality=80';
       img.style.objectFit = 'cover';
+      // Deleted/forbidden file: fall back to the club logo, like members without a photo.
+      img.onerror = function () { img.onerror = null; img.style.objectFit = ''; img.src = '/images/kscw_weiss.png'; };
     } else {
       img.src = '/images/kscw_weiss.png';
     }

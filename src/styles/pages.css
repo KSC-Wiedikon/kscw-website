@@ -256,7 +256,10 @@
     font-size: var(--text-base);
   }
   .accordion-body {
-    padding: 0 var(--space-lg) var(--space-md);
+    padding: 0 var(--space-lg);
+  }
+  .accordion-body::after {
+    height: var(--space-md);
   }
   .reg-link {
     padding: var(--space-sm) var(--space-md);

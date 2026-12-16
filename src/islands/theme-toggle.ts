@@ -38,9 +38,12 @@ function initThemeToggle() {
 
   toggles.forEach((btn) => {
     btn.addEventListener('click', () => {
-      const isLight = document.documentElement.classList.toggle('light');
-      localStorage.setItem('kscw-theme', isLight ? 'light' : 'dark');
-      toggles.forEach((b) => paint(b, isLight));
+      const apply = () => {
+        const isLight = document.documentElement.classList.toggle('light');
+        localStorage.setItem('kscw-theme', isLight ? 'light' : 'dark');
+        toggles.forEach((b) => paint(b, isLight));
+      };
+      apply();
     });
   });
 

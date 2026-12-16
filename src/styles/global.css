@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════
    KSC Wiedikon — Website Design System (entry point)
 
-   Split into five files. Order matters: where two rules tie on
+   Split into six files. Order matters: where two rules tie on
    specificity the later one wins, so keep these imports in this order.
    Within each file the rules keep their original relative order.
    ═══════════════════════════════════════════════════════════════ */
@@ -10,3 +10,4 @@
 @import './components.css';
 @import './data.css';
 @import './pages.css';
+@import './motion.css';

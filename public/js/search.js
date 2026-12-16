@@ -77,14 +77,19 @@
           dicts.de[e.descKey], dicts.en[e.descKey],
           e.title, e.desc, e.keywords
         ];
-        e._hay = parts.filter(Boolean).join('  ').toLowerCase();
+        e._hay = fold(parts.filter(Boolean).join('  '));
       }
       loading = false;
     }).catch(function () { loading = false; });
   }
 
+  // Forgiving match: case, accents and umlauts are ignored (zurich finds Zürich).
+  function fold(str) {
+    return str.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+
   function search(q) {
-    q = (q || '').trim().toLowerCase();
+    q = fold((q || '').trim());
     if (!index) return [];
     if (!q) return index.slice();
     // AND across whitespace-separated terms, matched on the bilingual haystack.

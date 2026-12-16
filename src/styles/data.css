@@ -1023,7 +1023,13 @@ tr.gt-row-live > td { background: transparent; }
   .accordion-content { transition: none; }
 }
 .accordion-body {
-  padding: 0 1.5rem 1.5rem;
+  padding: 0 1.5rem;
+}
+/* Bottom space as a pseudo-element: a padded grid item cannot collapse to 0. */
+.accordion-body::after {
+  content: '';
+  display: block;
+  height: 1.5rem;
 }
 .accordion-desc {
   color: var(--text-secondary);

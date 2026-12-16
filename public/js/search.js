@@ -77,7 +77,7 @@
           dicts.de[e.descKey], dicts.en[e.descKey],
           e.title, e.desc, e.keywords
         ];
-        e._hay = parts.filter(Boolean).join('  ').toLowerCase();
+        e._hay = fold(parts.filter(Boolean).join('  '));
       }
       loading = false;
     }).catch(function () { loading = false; });

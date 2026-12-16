@@ -5,11 +5,11 @@ All notable changes to the KSC Wiedikon website. This file is the curated, user-
 ## [1.40.0] — 2026-12-16
 
 ### Flüssiger und verspielter
-- **Seitenwechsel**: Kurzes Überblenden zwischen Seiten, die Kopfzeile bleibt stehen. Der Hell/Dunkel-Wechsel wächst als Kreis aus dem Schalter.
-- **Menüs und Fenster**: Das Menü klappt vom Auslöser aus auf, Spiel-, News- und Kalenderfenster blenden sanft ein, das Aufklappen auf der Reglemente-Seite passt sich der Inhaltshöhe an.
-- **Kleine Freuden**: Lichtschein unter dem Mauszeiger auf Karten, Zahlen-Pop nach dem Hochzählen, Knöpfe geben beim Tippen nach (0.97 in 150 ms).
-- **Lesbarkeit**: Ausgewogene Überschriften, tabellarische Ziffern, Randausblendung bei breiten Tabellen und der Sponsorenleiste.
-- **Suche**: Ignoriert Gross-/Kleinschreibung, Akzente und Umlaute.
+- **Seitenwechsel**: Beim Wechsel zwischen Seiten blendet die Website kurz über, die Kopfzeile bleibt stehen.
+- **Menüs und Fenster**: Das Menü klappt vom Auslöser aus auf, Spiel-, News- und Kalenderfenster blenden sanft ein. Das Aufklappen auf der Reglemente-Seite passt sich der Inhaltshöhe an.
+- **Kleine Freuden**: Karten reagieren mit einem weichen Lichtschein auf den Mauszeiger, Zahlen in den Statistiken springen nach dem Hochzählen einmal auf, Knöpfe geben beim Tippen sichtbar nach.
+- **Lesbarkeit**: Überschriften brechen ausgewogen um, Zahlen in Tabellen stehen sauber untereinander, die Tab-Leisten und die Sponsorenleiste blenden an den Rändern aus.
+- **Suche**: Gross-/Kleinschreibung, Akzente und Umlaute werden ignoriert.
 
 ## [1.39.0] — 2026-12-14
 

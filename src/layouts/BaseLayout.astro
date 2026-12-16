@@ -228,6 +228,10 @@ const pageDescription = (descriptionKey && bakedDe[descriptionKey]) || descripti
     // The SDK is async now, so it may already be here (memory/disk cache) or land
     // later. Init on whichever happens, and never on neither.
     (function () {
+      // Automated browsers (the Playwright suite, locally and in CI) never report:
+      // the tests fake failures and cut navigations short on purpose, and every
+      // event here mails the owner. Same switch as public/js/error-logger.js.
+      if (navigator.webdriver && !(typeof window !== 'undefined' && window.__kscwReportUnderAutomation)) return;
       function initSentry() {
         if (typeof Sentry === 'undefined') return;
         // Query strings and fragments carry personal data on this site: the
@@ -292,6 +296,9 @@ const pageDescription = (descriptionKey && bakedDe[descriptionKey]) || descripti
             'NetworkError',
             'Load failed',
             /^Non-Error promise rejection captured/,
+            // A page transition cut short (a second click, a closed tab, a page
+            // that does not opt in) is not a bug: the navigation still happens.
+            /Transition was (aborted|skipped)/,
           ],
           // Chrome on iOS injects its own minified scripts (translate, autofill)
           // and WebKit attributes their frames to the document URL, so they pass

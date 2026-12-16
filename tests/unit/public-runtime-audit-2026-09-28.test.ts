@@ -198,6 +198,7 @@ describe('Sentry stays quiet under automation and on cut-short page transitions'
     const hit = (msg: string) => ignore.some((p) => (typeof p === 'string' ? msg.includes(p) : p.test(msg)));
     expect(hit('InvalidStateError: Transition was aborted because of invalid state. ViewTransition opt-in disabled')).toBe(true);
     expect(hit('AbortError: Transition was skipped')).toBe(true);
+    expect(hit('AbortError: Skipping view transition because skipTransition() was called.')).toBe(true);
     expect(hit('TypeError: Cannot read properties of undefined')).toBe(false);
   });
 });

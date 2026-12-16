@@ -83,8 +83,13 @@
     }).catch(function () { loading = false; });
   }
 
+  // Forgiving match: case, accents and umlauts are ignored (zurich finds Zürich).
+  function fold(str) {
+    return str.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+
   function search(q) {
-    q = (q || '').trim().toLowerCase();
+    q = fold((q || '').trim());
     if (!index) return [];
     if (!q) return index.slice();
     // AND across whitespace-separated terms, matched on the bilingual haystack.

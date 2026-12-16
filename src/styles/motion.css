@@ -1,0 +1,157 @@
+/* ═══════════════════════════════════════════════════════════════
+   motion.css — ui-polish rollout (2026-12). Playful moments are allowed
+   on this site (owner 16.12.2026); everyday controls stay fast and calm.
+   Tokens (--ease-*) live in foundation.css. Every rule here is transform /
+   opacity only, interruptible, and has a reduced-motion escape. Loaded last
+   on purpose: it layers on top of the partials above.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Page changes: cross-document view transition (short crossfade) ─────── */
+@view-transition { navigation: auto; }
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 160ms;
+  animation-timing-function: var(--ease-out-strong);
+}
+/* The header stays put instead of crossfading with itself. */
+.site-header { view-transition-name: site-header; }
+::view-transition-group(site-header) { animation-duration: 0s; }
+
+/* Theme toggle: the new theme grows as a circle from the button (theme-toggle.ts
+   animates the clip-path); the default root crossfade is switched off meanwhile. */
+html.theme-reveal::view-transition-old(root),
+html.theme-reveal::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html.theme-reveal::view-transition-new(root) { z-index: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+}
+
+/* ── Nav dropdown: grows from the trigger corner, in 200 ms / out 150 ms ── */
+@media (hover: hover) {
+  .nav-dropdown {
+    display: none;
+    opacity: 0;
+    transform: translateY(-4px) scale(0.95);
+    transform-origin: top left;
+    transition: opacity 150ms var(--ease-out-strong), transform 150ms var(--ease-out-strong),
+      display 150ms allow-discrete;
+  }
+  .nav-item:hover .nav-dropdown,
+  .nav-item:focus-within .nav-dropdown,
+  .nav-item.open .nav-dropdown {
+    display: block;
+    opacity: 1;
+    transform: none;
+    transition-duration: 200ms;
+  }
+  .nav-item.nav-dropdown-collapsed:focus-within .nav-dropdown {
+    display: none;
+    opacity: 0;
+  }
+  @starting-style {
+    .nav-item:hover .nav-dropdown,
+    .nav-item:focus-within .nav-dropdown,
+    .nav-item.open .nav-dropdown {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.95);
+    }
+  }
+}
+
+/* ── Modals start at 95% and fade in (game, news, calendar) ─────────────── */
+@keyframes modal-pop { from { opacity: 0; transform: scale(0.95); } }
+@keyframes overlay-in { from { opacity: 0; } }
+.game-modal, .news-modal, .cal-modal { animation: modal-pop 200ms var(--ease-out-strong); }
+.game-modal-overlay, .news-modal-overlay, .cal-modal-overlay { animation: overlay-in 200ms var(--ease-out-strong); }
+
+/* ── Scroll reveal: scroll-driven where supported, island class otherwise ─ */
+@keyframes reveal-rise { from { opacity: 0; transform: translateY(14px); } }
+@supports (animation-timeline: view()) {
+  .fade-in {
+    opacity: 1;
+    transform: none;
+    transition: none;
+    animation: reveal-rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 40%;
+  }
+  .game-table tr.fade-in { animation: none; }
+  .fade-in.fade-in--blur { filter: none; }
+}
+/* Stagger: grids reveal one after another, 50 ms apart, five items at most. */
+.fade-in:nth-child(2) { transition-delay: 50ms; }
+.fade-in:nth-child(3) { transition-delay: 100ms; }
+.fade-in:nth-child(4) { transition-delay: 150ms; }
+.fade-in:nth-child(n+5) { transition-delay: 200ms; }
+
+/* ── Edge fade where a strip scrolls sideways ───────────────────────────── */
+@property --fade-l { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --fade-r { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@keyframes fade-edge-l { to { --fade-l: 24px; } }
+@keyframes fade-edge-r { from { --fade-r: 24px; } }
+@supports (animation-timeline: scroll()) {
+  .table-wrap, .tab-bar {
+    mask-image: linear-gradient(to right, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent);
+    animation: fade-edge-l linear both, fade-edge-r linear both;
+    animation-timeline: scroll(self inline), scroll(self inline);
+    animation-range: 0 24px, calc(100% - 24px) 100%;
+  }
+}
+/* Sponsor marquee: a soft mask instead of two painted overlays. */
+.sponsor-overflow {
+  mask-image: linear-gradient(to right, transparent, #000 60px, #000 calc(100% - 60px), transparent);
+}
+.sponsor-overflow::before, .sponsor-overflow::after { content: none; }
+/* White-box logos melt into the light page. */
+.light .sponsor-item img { mix-blend-mode: multiply; }
+
+/* ── Cards: spotlight follows the pointer (card-glow.ts), pointer devices only ─ */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .card-glow-grid > .card { position: relative; }
+  .card-glow-grid > .card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(240px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgb(255 255 255 / 0.07), transparent 70%);
+    transition: opacity 200ms var(--ease-out-strong);
+  }
+  .light .card-glow-grid > .card::after {
+    background: radial-gradient(240px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgb(0 61 130 / 0.06), transparent 70%);
+  }
+  .card-glow-grid > .card:hover::after { opacity: 1; }
+}
+
+/* ── Surfaces: layered shadows, dark-mode depth, alpha borders ──────────── */
+:root:not(.light) .card,
+:root:not(.light) .game-modal,
+:root:not(.light) .news-modal { box-shadow: var(--shadow-card), inset 0 1px 0 rgb(255 255 255 / 0.05); }
+:root:not(.light) { --border: rgb(148 163 184 / 0.2); }
+
+/* ── Playful moments ────────────────────────────────────────────────────── */
+/* A finished stat counter pops once (stat-counters.ts adds .stat-pop). */
+@keyframes number-pop { 40% { transform: scale(1.12); } }
+.stat-number.stat-pop { animation: number-pop 360ms var(--ease-out-strong); }
+/* "Learn more" links: the arrow nudges forward. */
+.reg-link-arrow { transition: transform var(--transition-fast); }
+.reg-link:hover .reg-link-arrow { transform: translateX(3px); }
+/* Live score digits keep their width while they tick. */
+.live-bump { display: inline-block; font-variant-numeric: tabular-nums; }
+
+/* Print and reduced motion: nothing hidden, nothing moving. */
+@media print {
+  .accordion-content { grid-template-rows: 1fr; visibility: visible; }
+  .table-wrap, .tab-bar, .sponsor-overflow { mask-image: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-modal, .news-modal, .cal-modal, .game-modal-overlay, .news-modal-overlay, .cal-modal-overlay,
+  .stat-number.stat-pop { animation: none; }
+  .nav-dropdown, .reg-link-arrow { transition: none; }
+  .fade-in { animation: none; }
+}

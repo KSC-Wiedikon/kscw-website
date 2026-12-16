@@ -2,6 +2,15 @@
 
 All notable changes to the KSC Wiedikon website. This file is the curated, user-facing release record (semver); the same notes appear on the site's feedback page (DE + EN). For commit-level detail see `git log`.
 
+## [1.40.0] — 2026-12-16
+
+### Flüssiger und verspielter
+- **Seitenwechsel**: Kurzes Überblenden zwischen Seiten, die Kopfzeile bleibt stehen. Der Hell/Dunkel-Wechsel wächst als Kreis aus dem Schalter.
+- **Menüs und Fenster**: Das Menü klappt vom Auslöser aus auf, Spiel-, News- und Kalenderfenster blenden sanft ein, das Aufklappen auf der Reglemente-Seite passt sich der Inhaltshöhe an.
+- **Kleine Freuden**: Lichtschein unter dem Mauszeiger auf Karten, Zahlen-Pop nach dem Hochzählen, Knöpfe geben beim Tippen nach (0.97 in 150 ms).
+- **Lesbarkeit**: Ausgewogene Überschriften, tabellarische Ziffern, Randausblendung bei breiten Tabellen und der Sponsorenleiste.
+- **Suche**: Ignoriert Gross-/Kleinschreibung, Akzente und Umlaute.
+
 ## [1.39.0] — 2026-12-14
 
 ### Livestream geplant oder live

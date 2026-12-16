@@ -160,9 +160,15 @@
   --font-features: "cv02", "cv03", "cv04", "cv11";
 
   /* Transitions */
-  --transition-fast: 150ms ease;
-  --transition-base: 250ms ease;
-  --transition-slow: 400ms ease;
+  /* Motion tokens (ui-polish): strong ease-out for entrances and taps,
+     ease-in-out for things that move while already on screen, drawer curve for
+     panels. Durations: tap 150, menu in 200 / out 150, reveal 300. */
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --transition-fast: 150ms var(--ease-out-strong);
+  --transition-base: 250ms var(--ease-out-strong);
+  --transition-slow: 400ms var(--ease-out-strong);
 
   /* Z-Index Scale */
   --z-base: 1;
@@ -525,6 +531,9 @@ h1, h2, h3, h4, h5, h6 {
   letter-spacing: -0.01em;
 }
 h1, h2 { letter-spacing: -0.02em; }
+/* Balanced headlines: no one-word last lines; digits line up in tables and times. */
+h1, h2, h3, h4 { text-wrap: balance; }
+td, th, time, output { font-variant-numeric: tabular-nums; }
 
 /* ── Layout ────────────────────────────────────────────────── */
 .container {

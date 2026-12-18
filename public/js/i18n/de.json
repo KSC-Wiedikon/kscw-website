@@ -1105,6 +1105,7 @@
   "liveTitle": "Live",
   "liveSubtitle": "Verfolge das Spiel live aus der Halle.",
   "liveStatusLive": "Live",
+  "liveStartingSoon": "Startet bald",
   "liveStatusFinal": "Beendet",
   "liveStatusIdle": "Kein Live-Spiel",
   "liveStatusConnecting": "Verbinden…",

@@ -25,7 +25,9 @@
     ? 'https://directus-dev.kscw.ch' : 'https://directus.kscw.ch');
   var POLL_MS = 30000;
   var STALE_MS = 20 * 60 * 1000;
-  var URL_ = DIRECTUS_URL + '/items/live_scores?limit=20&filter[status][_eq]=live&sort=-date_updated'
+  // A board writes once when a game is loaded, then nothing until the first point.
+  var SOON_MS = 3 * 60 * 60 * 1000;
+  var URL_ = DIRECTUS_URL + '/items/live_scores?limit=20&filter[status][_in]=live,idle&sort=-date_updated'
     + '&fields=channel,status,team_a_name,team_b_name,team_a_short,team_b_short,points_a,points_b,sets_won_a,sets_won_b,date_updated,ts,source,set_results';
 
   // Directus only stamps date_updated on an update, so a row created once and never
@@ -103,6 +105,16 @@
     return !isFinite(t) || now - t <= STALE_MS;
   }
 
+  // A game loaded on a board (both names, 0:0, no set yet): "starting soon" in its list row.
+  // The board marks the game's own row idle until play starts, so idle counts here, never for the pill.
+  function isSoon(r, now) {
+    if (!r || (r.status !== 'live' && r.status !== 'idle')) return false;
+    if (!r.team_a_name || !r.team_b_name) return false;
+    if (Number(r.points_a) || Number(r.points_b) || (Array.isArray(r.set_results) && r.set_results.length)) return false;
+    var t = updatedMs(r);
+    return isFinite(t) && now - t <= SOON_MS;
+  }
+
   function norm(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9äöüéèà]/g, ''); }
 
   /** { gameId: row } for game rows live right now. */
@@ -110,7 +122,7 @@
     var out = {};
     (rows || []).forEach(function (r) {
       var m = /^game-(\d+)$/.exec(String(r && r.channel || ''));
-      if (m && isFresh(r, now)) out[m[1]] = r;
+      if (m && (isFresh(r, now) || isSoon(r, now))) out[m[1]] = r;
     });
     return out;
   }
@@ -162,8 +174,9 @@
         if (old) { old.remove(); tr.classList.remove('gt-row-live'); }
         continue;
       }
+      var soon = isSoon(live[id], Date.now());
       var s = oriented(live[id], tr._gameData);
-      var key = id + '|' + s.sets.join(':') + '|' + s.points.join(':');
+      var key = id + '|' + (soon ? 'soon' : s.sets.join(':') + '|' + s.points.join(':'));
       if (old && old.dataset.key === key) continue; // unchanged: no DOM write, so the observer stays quiet
       var a = old || document.createElement('a');
       if (!old) {
@@ -176,6 +189,12 @@
       a.dataset.key = key;
       a.href = hrefFor('game-' + id);
       a.textContent = '';
+      a.classList.toggle('gt-live-soon', soon);
+      if (soon) {
+        a.appendChild(span('gt-live-sets', 'liveStartingSoon', 'Startet bald'));
+        a.setAttribute('aria-label', tr('liveStartingSoon', 'Startet bald'));
+        continue;
+      }
       a.appendChild(span('live-dot'));
       a.appendChild(span('gt-live-sets')).textContent = s.sets[0] + ':' + s.sets[1];
       a.appendChild(span('gt-live-points')).textContent = s.points[0] + ':' + s.points[1];
@@ -210,7 +229,7 @@
   }
 
   // For the unit test (tests/unit/live-now.test.ts); harmless on the page.
-  window.KSCWLiveNow = { pick: pick, hrefFor: hrefFor, liveGames: liveGames, oriented: oriented };
+  window.KSCWLiveNow = { pick: pick, isSoon: isSoon, hrefFor: hrefFor, liveGames: liveGames, oriented: oriented };
 
   poll();
   setInterval(poll, POLL_MS);

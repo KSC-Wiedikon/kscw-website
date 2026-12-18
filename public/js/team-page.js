@@ -1323,6 +1323,12 @@
   }
 
   // ── Render Rankings from hook response ─────────────────────────────
+  var STACKED_QUERY = '(max-width: 639px) and (orientation: portrait)';
+  var lastRankingsArgs = null;
+  window.matchMedia(STACKED_QUERY).addEventListener('change', function () {
+    if (lastRankingsArgs) renderHookRankings.apply(null, lastRankingsArgs);
+  });
+
   function renderHookRankings(rankings, teamInfo, barrageRankings) {
     var rankEl = document.getElementById('rankings-table');
     if (!rankEl) return;
@@ -1338,6 +1344,10 @@
     }
 
     var myTeamId = teamInfo.team_id || '';
+    // Portrait phone: each team takes two rows — the full name on the first, the stats on the
+    // second — with rank and points spanning both. Re-drawn when the phone turns (below).
+    var stacked = window.matchMedia(STACKED_QUERY).matches;
+    lastRankingsArgs = [rankings, teamInfo, barrageRankings];
 
     // Renders one standings table under its own heading. `promoLeague` drives
     // the regular promotion/relegation colour band. When `isBarrage` is set,
@@ -1365,13 +1375,20 @@
       var headRow = document.createElement('tr');
       var headers = ['#', i18n.t('rankingPoints'), i18n.t('rankingTeam'), i18n.t('rankingPlayed'), i18n.t('rankingWon'), i18n.t('rankingLost')];
       if (isVB) headers.push(i18n.t('rankingSets'));
-      headers.forEach(function (t) {
+      headers.forEach(function (t, hi) {
+        // Portrait phone: one label row without the team label (the names say it).
+        if (stacked && hi === 2) return;
         var th = document.createElement('th'); th.textContent = t; headRow.appendChild(th);
       });
+      if (stacked) {
+        // An empty last cell takes the spare width, so the stats sit together under the name.
+        var thFill = document.createElement('th'); thFill.className = 'rank-fill'; headRow.appendChild(thFill);
+      }
       thead.appendChild(headRow);
       table.appendChild(thead);
 
       var totalTeams = rows.length;
+      var hasProvisional = false;
       var tbody = document.createElement('tbody');
       for (var j = 0; j < rows.length; j++) {
         var rw = rows[j];
@@ -1386,14 +1403,24 @@
           if (isBarrage) promoColor = rw.rank === 1 ? '#22c55e' : '#ef4444';
           else if (promoLeague) promoColor = getPromotionColor(promoLeague, rw.rank, totalTeams, rw.team_name || rw.team, IS_WOMEN, rows);
         }
-        if (promoColor) {
+        if (promoColor && !stacked) {
           tr.style.borderLeft = '4px solid ' + promoColor;
+        }
+        // Stacked: the stats go on a second row; rank and points span both.
+        var statRow = stacked ? document.createElement('tr') : tr;
+        if (stacked) {
+          statRow.className = tr.className;
+          tr.classList.add('rank-stack-top');
         }
 
         // Rank
         var tdRank = document.createElement('td');
         tdRank.className = 'table-rank';
         tdRank.textContent = rw.rank != null ? rw.rank : '-';
+        if (stacked) {
+          tdRank.rowSpan = 2;
+          if (promoColor) tdRank.style.borderLeft = '4px solid ' + promoColor;
+        }
         tr.appendChild(tdRank);
 
         // Points (bold)
@@ -1401,30 +1428,32 @@
         var strong = document.createElement('strong');
         strong.textContent = rw.points != null ? rw.points : '-';
         tdPts.appendChild(strong);
+        if (stacked) tdPts.rowSpan = 2;
         tr.appendChild(tdPts);
 
         // Team name (ellipsis on overflow)
+        // Team name: one line with an ellipsis, two lines on a portrait phone (data.css).
         var tdTeam = document.createElement('td');
         tdTeam.className = 'table-team';
-        tdTeam.style.maxWidth = '180px';
-        tdTeam.style.overflow = 'hidden';
-        tdTeam.style.textOverflow = 'ellipsis';
-        tdTeam.textContent = rw.team_name || rw.team || '?';
+        var teamName = document.createElement('span');
+        teamName.className = 'table-team-name';
+        teamName.textContent = rw.team_name || rw.team || '?';
+        teamName.title = teamName.textContent;
+        tdTeam.appendChild(teamName);
+        if (stacked) tdTeam.colSpan = isVB ? 4 : 3; // + the filler cell
         if (rw.provisional) {
-          // Rank/points already count the hall-board result; say so on the row.
+          // Rank/points already count the hall-board result: the row is orange, the legend says why.
           tr.classList.add('provisional-row');
-          var mark = document.createElement('span');
-          mark.className = 'provisional-mark';
-          mark.textContent = i18n.t('rankingProvisional');
-          mark.title = i18n.t('rankingProvisionalTitle');
-          tdTeam.appendChild(mark);
+          statRow.classList.add('provisional-row');
+          hasProvisional = true;
         }
         tr.appendChild(tdTeam);
 
         // Played
         var tdSp = document.createElement('td');
         tdSp.textContent = rw.played != null ? rw.played : '-';
-        tr.appendChild(tdSp);
+        // Stacked: games played spans both rows with rank and points, left of the name.
+        if (stacked) { tdSp.rowSpan = 2; tr.insertBefore(tdSp, tdTeam); } else statRow.appendChild(tdSp);
 
         // Wins — with clear/narrow split for VB
         var tdW = document.createElement('td');
@@ -1433,13 +1462,13 @@
           var wSub = document.createElement('span');
           wSub.style.fontSize = 'var(--text-xs)';
           wSub.style.color = 'var(--text-muted)';
-          wSub.style.display = 'block';
+          wSub.style.marginLeft = '0.3em';
           wSub.textContent = (rw.wins_clear || 0) + '/' + (rw.wins_narrow || 0);
           tdW.appendChild(wSub);
         } else {
           tdW.textContent = rw.won != null ? rw.won : '-';
         }
-        tr.appendChild(tdW);
+        statRow.appendChild(tdW);
 
         // Losses — with clear/narrow split for VB
         var tdL = document.createElement('td');
@@ -1448,25 +1477,44 @@
           var lSub = document.createElement('span');
           lSub.style.fontSize = 'var(--text-xs)';
           lSub.style.color = 'var(--text-muted)';
-          lSub.style.display = 'block';
+          lSub.style.marginLeft = '0.3em';
           lSub.textContent = (rw.defeats_clear || 0) + '/' + (rw.defeats_narrow || 0);
           tdL.appendChild(lSub);
         } else {
           tdL.textContent = rw.lost != null ? rw.lost : '-';
         }
-        tr.appendChild(tdL);
+        statRow.appendChild(tdL);
 
         // Sets (VB only)
         if (isVB) {
           var tdSets = document.createElement('td');
           tdSets.textContent = (rw.sets_won || 0) + ':' + (rw.sets_lost || 0);
-          tr.appendChild(tdSets);
+          statRow.appendChild(tdSets);
         }
 
         tbody.appendChild(tr);
+        if (stacked) {
+          var tdFill = document.createElement('td'); tdFill.className = 'rank-fill'; statRow.appendChild(tdFill);
+          tbody.appendChild(statRow);
+        }
       }
       table.appendChild(tbody);
       wrap.appendChild(table);
+      if (hasProvisional) {
+        var legend = document.createElement('p');
+        legend.className = 'ranking-legend';
+        var swatch = document.createElement('span');
+        swatch.className = 'ranking-legend-swatch';
+        swatch.setAttribute('aria-hidden', 'true');
+        var label = document.createElement('strong');
+        label.textContent = i18n.t('rankingProvisional');
+        var text = document.createElement('span');
+        text.appendChild(label);
+        text.appendChild(document.createTextNode(': ' + i18n.t('rankingProvisionalTitle')));
+        legend.appendChild(swatch);
+        legend.appendChild(text);
+        wrap.appendChild(legend);
+      }
       rankEl.appendChild(wrap);
     }
 
@@ -1606,7 +1654,8 @@
           // Finished-but-unofficial KSCW games count into the table (volleyball only; barrage not yet).
           var provisional = sport === 'volleyball' && mainLeague ? loadProvisionalGames(season, mainLeague) : Promise.resolve([]);
           provisional
-            .then(function (games) { return games.length ? window.KSCWProvisionalRankings.apply(main, games) : main; }, function () { return main; })
+            // apply() re-ranks the copies but keeps their order: sort by the new rank to draw them.
+            .then(function (games) { return games.length ? window.KSCWProvisionalRankings.apply(main, games).sort(function (a, b) { return a.rank - b.rank; }) : main; }, function () { return main; })
             .then(function (rows) { renderHookRankings(rows, info, barrage); });
         });
       });

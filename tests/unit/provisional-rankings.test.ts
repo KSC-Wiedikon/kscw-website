@@ -47,6 +47,16 @@ describe('provisional ranking', () => {
     row('TV Rheinfelden', { rank: 3, points: 3, won: 1, lost: 3, sets_won: 4, sets_lost: 9 }),
   ];
 
+  it('equal points: wins only count with as many games played, else the set ratio (Art. 32)', () => {
+    // 18.12 Männer 2. Liga: Wetzikon 14 pts, 9 played, 4 won ranks above Spada 14 pts, 10 played, 5 won.
+    const rows = [...table(),
+      row('VBC Spada', { rank: 4, points: 14, played: 10, won: 5, sets_won: 18, sets_lost: 17 }),
+      row('VBC Wetzikon', { rank: 5, points: 14, played: 9, won: 4, sets_won: 17, sets_lost: 14 })];
+    const out = PR.apply(rows, [game('VBC Sursee', 'TV Rheinfelden', 3, 0, [[25, 10], [25, 12], [25, 14]])]);
+    expect(out.find((r) => r.team_name === 'VBC Wetzikon')!.rank).toBe(1);
+    expect(out.find((r) => r.team_name === 'VBC Spada')!.rank).toBe(2);
+  });
+
   it('a clear 3:0 gives the winner 3 points and the loser none, and re-ranks', () => {
     const out = PR.apply(table(), [game('VBC Sursee', 'TV Rheinfelden', 3, 0, [[25, 10], [25, 12], [25, 14]])]);
     const sursee = out.find((r) => r.team_name === 'VBC Sursee')!;

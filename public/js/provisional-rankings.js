@@ -113,8 +113,10 @@
 
     Object.keys(touched).forEach(function (league) {
       var ordered = byLeague[league].slice().sort(function (x, y) {
+        // Volleyballreglement Art. 32 Abs. 3: points; wins only with as many games played;
+        // set ratio; ball ratio. Head-to-head is not in our data: the official rank stands in.
         return num(y.points) - num(x.points)
-          || num(y.won) - num(x.won)
+          || (num(x.played) === num(y.played) ? num(y.won) - num(x.won) : 0)
           || quotient(num(y.sets_won), num(y.sets_lost)) - quotient(num(x.sets_won), num(x.sets_lost))
           || quotient(num(y.points_won), num(y.points_lost)) - quotient(num(x.points_won), num(x.points_lost))
           || num(x.rank) - num(y.rank);

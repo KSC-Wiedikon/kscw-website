@@ -341,6 +341,7 @@ tr.gt-row-live > td { background: transparent; }
 .gt-live .live-dot { animation: live-pulse 1.4s ease-in-out infinite; }
 .gt-live-sets { font-weight: 700; }
 .gt-live-points { font-size: var(--text-xs); opacity: 0.85; }
+.gt-live-soon { color: inherit; opacity: 0.8; font-size: var(--text-xs); }
 @media (prefers-reduced-motion: reduce) { .gt-live .live-dot { animation: none; } }
 
 /* Homepage livestreams section */

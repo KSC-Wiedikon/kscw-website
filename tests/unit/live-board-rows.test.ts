@@ -127,3 +127,25 @@ describe('pending-results.js liveScore', () => {
     expect(pending.liveScore(noIds, [hist({ game_id: 455 })])?.home).toBe(3);
   });
 });
+
+describe('live-now.js starting soon', () => {
+  const soon = live as unknown as { isSoon: (r: Row, now: number) => boolean };
+  const loaded = (over: Row): Row => ({
+    channel: 'game-425', status: 'idle', team_a_name: 'KSC WIEDIKON H3', team_b_name: 'RTG JONA',
+    points_a: 0, points_b: 0, set_results: [], date_updated: ago(18 * 60 * 1000), ...over,
+  });
+
+  it('a game loaded on the board at 0:0 is starting soon, idle or live', () => {
+    expect(soon.isSoon(loaded({}), NOW)).toBe(true);
+    expect(soon.isSoon(loaded({ status: 'live' }), NOW)).toBe(true);
+    expect(live.liveGames([loaded({})], NOW)['425']).toBeTruthy();
+  });
+
+  it('not soon: a point played, no names, final, or loaded over 3 h ago; and never the pill', () => {
+    expect(soon.isSoon(loaded({ points_a: 1, status: 'live' }), NOW)).toBe(false);
+    expect(soon.isSoon(loaded({ team_b_name: '' }), NOW)).toBe(false);
+    expect(soon.isSoon(loaded({ status: 'final' }), NOW)).toBe(false);
+    expect(soon.isSoon(loaded({ date_updated: ago(3 * 60 * 60 * 1000 + 1) }), NOW)).toBe(false);
+    expect(live.pick([loaded({})], NOW)).toBeNull();
+  });
+});

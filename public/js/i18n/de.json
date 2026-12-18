@@ -212,6 +212,8 @@
   "posCenter": "Center",
   "rankingRank": "#",
   "rankingPoints": "Pkt",
+  "rankingProvisional": "vorläufig",
+  "rankingProvisionalTitle": "Enthält Resultate der Hallen-Anzeigetafel, noch nicht offiziell",
   "rankingTeam": "Team",
   "rankingPlayed": "Sp",
   "rankingWon": "S",

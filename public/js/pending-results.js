@@ -109,5 +109,14 @@
     return null;
   }
 
-  window.KSCWPendingResults = { loadLive: loadLive, liveScore: liveScore };
+  /**
+   * Whether a game with no official result is listed as played. A past date always is
+   * (the old rule); today only once the board has its result, so an upcoming or
+   * still-running game stays in Upcoming.
+   */
+  function listedAsPlayed(date, scored, today) {
+    return String(date || '').slice(0, 10) < today || !!scored;
+  }
+
+  window.KSCWPendingResults = { loadLive: loadLive, liveScore: liveScore, listedAsPlayed: listedAsPlayed };
 })();

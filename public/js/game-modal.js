@@ -120,11 +120,123 @@
   }
 
   function close() {
+    liveGen++;
+    if (liveTimer) { clearInterval(liveTimer); liveTimer = null; }
     if (overlay && overlay.parentNode) {
       overlay.parentNode.removeChild(overlay);
       overlay = null;
       document.body.style.overflow = '';
     }
+  }
+
+  // ── Running score on the open modal ─────────────────────────────────────
+  // The hall board writes its live row as game-<games.id> on every point; live-now.js
+  // decides freshness and orientation (same rules as the pill and the list rows). The
+  // modal polls that row while open, and once after the game when the board's result
+  // is in live_history (pending-results.js) but the sync has not made it official.
+  var LIVE_POLL_MS = 30000;
+  var LIVE_FIELDS = 'channel,status,team_a_name,team_b_name,team_a_short,team_b_short,points_a,points_b,sets_won_a,sets_won_b,date_updated,ts,source,set_results';
+  var liveTimer = null;
+  var liveGen = 0; // bumped by close(): a late response for an old modal is dropped
+  var dbIdCache = {}; // federation key → games.id
+
+  function zurichToday() { return new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Zurich' }); }
+
+  function normTeam(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9äöüéèà]/g, ''); }
+
+  // Same test as live-now.js oriented(): the board may list the home side as team B.
+  function boardSwapped(row, game) {
+    var home = normTeam(game.homeTeam);
+    return !!home && (normTeam(row.team_b_name) === home || normTeam(row.team_a_name) === normTeam(game.awayTeam));
+  }
+
+  // games.id: the homepage passes it as `id`; team pages pass the federation key only.
+  function dbIdOf(game) {
+    if ('gameId' in game) return Promise.resolve(game.id ? String(game.id) : null);
+    var fed = String(game.id || '');
+    if (!fed) return Promise.resolve(null);
+    if (fed in dbIdCache) return Promise.resolve(dbIdCache[fed]);
+    return fetch(DIRECTUS_URL + '/items/games?limit=1&fields=id&filter[game_id][_eq]=' + encodeURIComponent(fed))
+      .then(function (r) { return r.ok ? r.json() : { data: [] }; })
+      .then(function (j) {
+        var id = j.data && j.data[0] ? String(j.data[0].id) : null;
+        dbIdCache[fed] = id;
+        return id;
+      })
+      .catch(function () { return null; });
+  }
+
+  // Text for one score line: sets won, finished set scores, current set points — all home:away.
+  function scoreText(sets, finished, points) {
+    var out = sets[0] + ':' + sets[1];
+    if (finished.length) out += '  (' + finished.join(', ') + ')';
+    if (points) out += '  ' + points[0] + ':' + points[1];
+    return out;
+  }
+
+  function paintLive(box, text, tag, id, isDE) {
+    box.textContent = '';
+    if (!text) return;
+    var t = el('span', tag === 'live' ? 'gm-live-tag is-live' : 'gm-live-tag', tag === 'live' ? 'Live' : (isDE ? 'Provisorisch' : 'Provisional'));
+    box.appendChild(t);
+    box.appendChild(document.createTextNode(' ' + text + ' '));
+    if (id) {
+      var a = el('a', '', isDE ? 'Live-Ticker' : 'Live ticker');
+      a.href = '/live?channel=game-' + encodeURIComponent(id);
+      box.appendChild(a);
+    }
+  }
+
+  function startLive(game, box, isDE) {
+    var day = String(game.date || '').slice(0, 10);
+    if (!day || game.status === 'completed' || game.status === 'postponed' || game.status === 'cancelled') return;
+    if (game.sport === 'basketball' || game.teamSport === 'basketball') return; // volleyball sets only
+    var gen = ++liveGen;
+    var today = zurichToday();
+    var historyDone = !!game.provisional; // the modal already shows a provisional score
+    dbIdOf(game).then(function (id) {
+      if (!id || gen !== liveGen) return;
+
+      function fromHistory() {
+        if (historyDone || !window.KSCWPendingResults) return;
+        historyDone = true;
+        window.KSCWPendingResults.loadLive(day).then(function (rows) {
+          if (gen !== liveGen) return;
+          var s = window.KSCWPendingResults.liveScore({ ids: [id], date: day, homeTeam: game.homeTeam, awayTeam: game.awayTeam, sport: game.sport }, rows);
+          if (!s) return;
+          var fin = (s.sets || []).map(function (x) { return x.home + ':' + x.away; });
+          paintLive(box, scoreText([s.home, s.away], fin, null), 'provisional', null, isDE);
+        });
+      }
+
+      function tick() {
+        if (gen !== liveGen) return;
+        fetch(DIRECTUS_URL + '/items/live_scores?limit=1&filter[channel][_eq]=game-' + id + '&fields=' + LIVE_FIELDS)
+          .then(function (r) { return r.ok ? r.json() : { data: [] }; })
+          .then(function (j) {
+            if (gen !== liveGen) return;
+            var row = (j.data || [])[0];
+            var fresh = row && window.KSCWLiveNow ? window.KSCWLiveNow.liveGames([row], Date.now())[id] : null;
+            var played = fresh && (Number(fresh.points_a) || Number(fresh.points_b) || (fresh.set_results || []).length);
+            if (played) {
+              var o = window.KSCWLiveNow.oriented(fresh, game);
+              var swapped = boardSwapped(fresh, game);
+              var fin = (fresh.set_results || []).map(function (s) {
+                var a = Number(s && s.a) || 0, b = Number(s && s.b) || 0;
+                return swapped ? b + ':' + a : a + ':' + b;
+              });
+              paintLive(box, scoreText(o.sets, fin, o.points), 'live', id, isDE);
+              return;
+            }
+            paintLive(box, '', null, null, isDE);
+            fromHistory();
+          })
+          .catch(function () { /* no live line — the modal is unchanged */ });
+      }
+
+      tick();
+      if (day === today) liveTimer = setInterval(tick, LIVE_POLL_MS);
+    });
   }
 
   // ── Video recordings on game rows (wiedisync migration 375) ─────────────
@@ -335,6 +447,11 @@
     if (game.type === 'away') awayEl.classList.add('kscw');
     teamsRow.appendChild(awayEl);
     scoreSection.appendChild(teamsRow);
+
+    // Running / provisional score from the hall board (filled in by startLive).
+    var liveBox = el('div', 'gm-live');
+    scoreSection.appendChild(liveBox);
+    startLive(game, liveBox, isDE);
 
     // Sets breakdown
     if (game.setsJson && game.setsJson.length > 0) {

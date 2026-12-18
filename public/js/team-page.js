@@ -462,7 +462,7 @@
     var filter = encodeURIComponent(JSON.stringify({ _and: [
       { kscw_team: { id: { _eq: TEAM_DIRECTUS_ID } } },
       { status: { _eq: 'scheduled' } },
-      { date: { _lt: today } },
+      { date: { _lte: today } },
       { season: { _eq: season } }
     ] }));
     var games = fetch(DIRECTUS_URL + '/items/games?fields=' + encodeURIComponent(fields) + '&sort=-date,-time&limit=10&filter=' + filter)
@@ -486,8 +486,10 @@
             if (score.sets.length) row.sets_json = score.sets;
             row.provisional = true;
           }
+          // Today's game is upcoming until its board result is in (a game in progress stays upcoming).
+          if (PR && !PR.listedAsPlayed(g.date, !!score, today)) return null;
           return row;
-        });
+        }).filter(Boolean);
         return pendingGames;
       })
       .catch(function () { pendingGames = []; return []; });
@@ -605,7 +607,10 @@
             provisional: !!g.provisional
           };
         }
-        var upcoming = rawUpcoming.map(mapGame);
+        // A game today with a board result is in Results (pendingGames), not Upcoming.
+        var doneToday = {};
+        pendingGames.forEach(function (p) { if (p.provisional) doneToday[p.game_id] = true; });
+        var upcoming = rawUpcoming.filter(function (g) { return !doneToday[g.game_id || g.id]; }).map(mapGame);
         var results = rawResults.map(mapGame);
 
         // Add sport field to rankings for frontend rendering
@@ -1405,6 +1410,15 @@
         tdTeam.style.overflow = 'hidden';
         tdTeam.style.textOverflow = 'ellipsis';
         tdTeam.textContent = rw.team_name || rw.team || '?';
+        if (rw.provisional) {
+          // Rank/points already count the hall-board result; say so on the row.
+          tr.classList.add('provisional-row');
+          var mark = document.createElement('span');
+          mark.className = 'provisional-mark';
+          mark.textContent = i18n.t('rankingProvisional');
+          mark.title = i18n.t('rankingProvisionalTitle');
+          tdTeam.appendChild(mark);
+        }
         tr.appendChild(tdTeam);
 
         // Played
@@ -1533,6 +1547,36 @@
     rankEl.parentNode.insertBefore(wrap, rankEl);
   }
 
+  /** KSCW games of one league+season whose board result is in but not official yet, as provisional_* fields. */
+  function loadProvisionalGames(season, league) {
+    var PR = window.KSCWPendingResults;
+    if (!PR || !window.KSCWProvisionalRankings) return Promise.resolve([]);
+    var filter = encodeURIComponent(JSON.stringify({ _and: [
+      { league: { _eq: league } },
+      { season: { _eq: season } },
+      { status: { _eq: 'scheduled' } },
+      { date: { _lte: zurichToday() } }
+    ] }));
+    var games = fetch(DIRECTUS_URL + '/items/games?fields=id,game_id,date,home_team,away_team,league,round&limit=-1&filter=' + filter)
+      .then(function (r) { return r.ok ? r.json() : { data: [] }; })
+      .then(function (j) { return j.data || []; })
+      .catch(function () { return []; });
+    var live = PR.loadLive(parseInt(season, 10) + '-06-01');
+    return Promise.all([games, live]).then(function (r) {
+      var out = [];
+      r[0].forEach(function (g) {
+        var s = PR.liveScore({ ids: [g.id], date: g.date, homeTeam: g.home_team, awayTeam: g.away_team, sport: 'volleyball' }, r[1]);
+        if (!s) return;
+        out.push({
+          game_id: g.game_id, id: g.id, date: g.date, league: g.league, round: g.round,
+          home_team: g.home_team, away_team: g.away_team, status: 'scheduled',
+          provisional_home_score: s.home, provisional_away_score: s.away, provisional_sets_json: s.sets
+        });
+      });
+      return out;
+    });
+  }
+
   function loadRankingsForSeason(season, teamData) {
     var teamId = teamData.team_id || '';
     rankingsApi('filter[team_id][_eq]=' + encodeURIComponent(teamId) + '&filter[season][_eq]=' + encodeURIComponent(season) + '&fields[]=league&limit=-1')
@@ -1559,7 +1603,11 @@
           barrage.forEach(function (r) { if (!r.sport) r.sport = sport; });
           var info = {}; for (var k in teamData) info[k] = teamData[k];
           info.league = mainLeague || teamData.league;
-          renderHookRankings(main, info, barrage);
+          // Finished-but-unofficial KSCW games count into the table (volleyball only; barrage not yet).
+          var provisional = sport === 'volleyball' && mainLeague ? loadProvisionalGames(season, mainLeague) : Promise.resolve([]);
+          provisional
+            .then(function (games) { return games.length ? window.KSCWProvisionalRankings.apply(main, games) : main; }, function () { return main; })
+            .then(function (rows) { renderHookRankings(rows, info, barrage); });
         });
       });
   }

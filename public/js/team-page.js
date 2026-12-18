@@ -1375,22 +1375,16 @@
       var headRow = document.createElement('tr');
       var headers = ['#', i18n.t('rankingPoints'), i18n.t('rankingTeam'), i18n.t('rankingPlayed'), i18n.t('rankingWon'), i18n.t('rankingLost')];
       if (isVB) headers.push(i18n.t('rankingSets'));
-      var statHeadRow = stacked ? document.createElement('tr') : headRow;
       headers.forEach(function (t, hi) {
-        var th = document.createElement('th'); th.textContent = t;
-        // Stacked: #, points and games played span both header rows; the team head spans the stats.
-        if (stacked && hi !== 2 && hi < 4) th.rowSpan = 2;
-        if (stacked && hi === 2) th.colSpan = headers.length - 3; // + the filler cell
-        (stacked && hi > 3 ? statHeadRow : headRow).appendChild(th);
+        // Portrait phone: one label row without the team label (the names say it).
+        if (stacked && hi === 2) return;
+        var th = document.createElement('th'); th.textContent = t; headRow.appendChild(th);
       });
-      if (stacked) headRow.insertBefore(headRow.children[3], headRow.children[2]);
-      if (stacked) headRow.className = 'rank-stack-top';
-      thead.appendChild(headRow);
       if (stacked) {
         // An empty last cell takes the spare width, so the stats sit together under the name.
-        var thFill = document.createElement('th'); thFill.className = 'rank-fill'; statHeadRow.appendChild(thFill);
-        thead.appendChild(statHeadRow);
+        var thFill = document.createElement('th'); thFill.className = 'rank-fill'; headRow.appendChild(thFill);
       }
+      thead.appendChild(headRow);
       table.appendChild(thead);
 
       var totalTeams = rows.length;

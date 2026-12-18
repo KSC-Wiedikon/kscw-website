@@ -2758,7 +2758,7 @@ tr.provisional-row td, tr.provisional-row:hover td { background: rgba(249, 115, 
 /* Portrait phone (team-page.js `stacked`): tighter cells so the stats row fits without scrolling. */
 @media (max-width: 639px) and (orientation: portrait) {
   #rankings-table th, #rankings-table td { padding-left: 0.4rem; padding-right: 0.4rem; }
-  #rankings-table th[rowspan], #rankings-table td[rowspan] { padding-left: 0.3rem; padding-right: 0.3rem; text-align: center; }
+  #rankings-table th[rowspan], #rankings-table td[rowspan], #rankings-table thead th:nth-child(-n+3) { padding-left: 0.3rem; padding-right: 0.3rem; text-align: center; }
   #rankings-table td:not([rowspan]):not(.table-team):not(.rank-fill) { padding-right: 1rem; }
   #rankings-table .rank-fill { width: 100%; }
 }

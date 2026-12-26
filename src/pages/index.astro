@@ -583,35 +583,41 @@ try {
         });
       }
 
+      // One list of games for one sport + direction. Each settles on its own: with
+      // Promise.all, ONE failed request (a 403 on the basketball filter, a dropped
+      // connection) rejected the lot and both tables stayed on "Laden…" forever
+      // (audit 2026-09-28, F-52). A failed list is an empty list, and renderGameTable
+      // shows its empty state.
+      var liveRowsPromise = null;
+      var gamesLoads = {};
+      function loadGames(sport, dir) {
+        var key = dir + ':' + sport;
+        if (gamesLoads[key]) return gamesLoads[key];
+        return gamesLoads[key] = Promise.all([
+          fetch(buildGameUrl(sport, dir))
+            .then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+            .then(function(data) {
+              var rows = data.data || [];
+              var games = rows.map(mapGame);
+              if (dir === 'upcoming') games = games.filter(function(g) { return !startedLongAgo(g); });
+              return wholeGameDays(mergeDerbies(games), rows.length);
+            })
+            .catch(function(err) { console.warn('Failed to fetch games:', err); return []; }),
+          liveRowsPromise
+        ]).then(function(r) {
+          if (dir === 'completed') applyLiveScores(r[0], r[1] || []);
+          cachedGames[dir][sport] = r[0];
+        });
+      }
+
+      // Only the "all" lists are fetched up front; the Volleyball / Basketball
+      // lists are fetched the first time their tab is opened (4 of the 6 requests
+      // the page used to make at load, most of them never looked at).
       function fetchGames() {
-        var sports = ['all', 'volleyball', 'basketball'];
-        var fetches = [];
         var seasonStart = currentSeasonLabel().slice(0, 4) + '-06-01';
         var live = window.KSCWPendingResults ? KSCWPendingResults.loadLive(seasonStart) : Promise.resolve([]);
-        // Each fetch settles on its own. With Promise.all, ONE failed request (a
-        // 403 on the basketball filter, a dropped connection) rejected the lot
-        // and both tables stayed on "Laden…" forever (audit 2026-09-28, F-52).
-        // A failed list is now an empty list, and renderGameTable shows its
-        // empty state.
-        sports.forEach(function(sport) {
-          ['upcoming', 'completed'].forEach(function(dir) {
-            fetches.push(
-              fetch(buildGameUrl(sport, dir))
-                .then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-                .then(function(data) {
-                  var rows = data.data || [];
-                  var games = rows.map(mapGame);
-                  if (dir === 'upcoming') games = games.filter(function(g) { return !startedLongAgo(g); });
-                  cachedGames[dir][sport] = wholeGameDays(mergeDerbies(games), rows.length);
-                })
-                .catch(function(err) { cachedGames[dir][sport] = []; console.warn('Failed to fetch games:', err); })
-            );
-          });
-        });
-        var liveSettled = Promise.resolve(live).catch(function() { return []; });
-        Promise.all(fetches.concat(liveSettled)).then(function(r) {
-          var liveRows = r[r.length - 1] || [];
-          ['all', 'volleyball', 'basketball'].forEach(function(sp) { applyLiveScores(cachedGames.completed[sp] || [], liveRows); });
+        liveRowsPromise = Promise.resolve(live).catch(function() { return []; });
+        Promise.all([loadGames('all', 'upcoming'), loadGames('all', 'completed')]).then(function() {
           renderGameTable('upcoming-games-list', cachedGames.upcoming.all, false);
           renderGameTable('recent-results-list', cachedGames.completed.all, true);
           requestAnimationFrame(observeNewFadeIns);
@@ -647,6 +653,7 @@ try {
                   var img = document.createElement('img');
                   img.src = logoSrc;
                   img.alt = sp.name;
+                  img.loading = 'lazy'; img.decoding = 'async';
                   img.style.maxHeight = '40px'; img.style.objectFit = 'contain';
                   link.appendChild(img);
                 } else {
@@ -670,8 +677,12 @@ try {
           tabGroup.querySelectorAll('.sport-tab').forEach(function (b) { b.classList.remove('active'); });
           btn.classList.add('active');
           var dir = targetId === 'upcoming-games-list' ? 'upcoming' : 'completed';
-          renderGameTable(targetId, cachedGames[dir][sport] || [], dir === 'completed');
-          requestAnimationFrame(observeNewFadeIns);
+          var show = function() {
+            // A newer click may have moved on while this one was loading.
+            if (btn.classList.contains('active')) renderGameTable(targetId, cachedGames[dir][sport] || [], dir === 'completed');
+            requestAnimationFrame(observeNewFadeIns);
+          };
+          if (cachedGames[dir][sport]) show(); else loadGames(sport, dir).then(show);
         });
       });
 

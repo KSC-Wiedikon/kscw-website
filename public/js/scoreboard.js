@@ -468,6 +468,9 @@
   // Exposed for tests/unit/scoreboard-season.test.ts.
   window.renderScoreboard.pickSeason = pickSeason;
 
+  // Only the columns the tables read; the full rows (ids, timestamps, relations) are a third bigger.
+  var RANKING_FIELDS = 'team_id,team_name,league,rank,played,won,lost,wins_narrow,defeats_narrow,sets_won,sets_lost,points_won,points_lost,points,season';
+
   // ── Auto-render: fetch rankings from Directus, then render ──────────
   function autoRender() {
     var containers = document.querySelectorAll('[data-scoreboard]');
@@ -479,7 +482,7 @@
 
     // Fetch rankings and team names from Directus
     Promise.all([
-      fetch(DIRECTUS_URL + '/items/rankings?sort=league,rank&limit=-1')
+      fetch(DIRECTUS_URL + '/items/rankings?sort=league,rank&limit=-1&fields=' + RANKING_FIELDS)
         .then(function (r) { return r.json(); }),
       fetch(DIRECTUS_URL + '/items/teams?filter=' + encodeURIComponent(JSON.stringify({ active: { _eq: true } })) + '&fields=id,name,sport&limit=-1')
         .then(function (r) { return r.json(); })

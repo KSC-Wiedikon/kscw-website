@@ -308,7 +308,7 @@ describe('F-51 / F-52 — homepage game tables', () => {
   });
 
   it('one failed fetch cannot leave both tables loading', () => {
-    expect(src).toMatch(/\.catch\(function\(err\) \{ cachedGames\[dir\]\[sport\] = \[\];/);
+    expect(src).toMatch(/\.catch\(function\(err\) \{ console\.warn\('Failed to fetch games:', err\); return \[\]; \}\)/);
   });
 });
 

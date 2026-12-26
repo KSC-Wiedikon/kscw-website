@@ -56,7 +56,19 @@
   }
 
   /** live_history rows finished on or after `sinceDate` (YYYY-MM-DD), newest first. Never rejects. */
+  // Calls for the same date within LIVE_TTL_MS share one request (the team page asked
+  // twice at load: upcoming games and standings). Staleness window: 10 s.
+  var LIVE_TTL_MS = 10000;
+  var liveCache = {};
   function loadLive(sinceDate) {
+    var hit = liveCache[sinceDate];
+    if (hit && Date.now() - hit.at < LIVE_TTL_MS) return hit.p;
+    var p = fetchLive(sinceDate);
+    liveCache[sinceDate] = { at: Date.now(), p: p };
+    return p;
+  }
+
+  function fetchLive(sinceDate) {
     var filter = { finished_at: { _gte: sinceDate } };
     var url = DIRECTUS_URL + '/items/live_history?limit=200&sort=-finished_at'
       + '&fields=game_id,sport,team_a_name,team_a_short,team_b_name,team_b_short,points_a,points_b,sets_won_a,sets_won_b,set_results,finished_at'

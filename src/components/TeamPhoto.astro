@@ -7,7 +7,7 @@
 // That guard already existed; renderHero() had no equivalent, which is why the hero
 // needed a fix and this did not.
 import type { TeamDetail } from '../lib/fetch/teamDetail'
-import { teamPhotoUrl } from '../lib/fetch/teamDetail'
+import { teamPhotoSrcset, teamPhotoUrl } from '../lib/fetch/teamDetail'
 import { t } from '../lib/i18n'
 
 interface Props {
@@ -22,14 +22,20 @@ const { team } = Astro.props
     {/* Not lazy: this is above the fold and is the LCP element on most team
         pages. renderTeamPhoto() in team-page.js bails out when a .team-photo is
         already present, so this one stays and the client never re-inserts it. */}
-    <img
-      src={teamPhotoUrl(team.picture)}
-      alt={`${t('de', 'teamPhoto')} ${team.name}`}
-      class="team-photo"
-      width="1280"
-      height="720"
-      decoding="async"
-      fetchpriority="high"
-    />
+    {/* 400px max height (chrome.css), so a 16:9 photo is at most 711px wide.
+        width/height reserve 3:2, the shape of most team photos. The <img>
+        keeps the JPEG: old browsers and the lightbox (reads img.src) use it. */}
+    <picture>
+      <source type="image/avif" srcset={teamPhotoSrcset(team.picture)} sizes="(max-width: 711px) 100vw, 711px" />
+      <img
+        src={teamPhotoUrl(team.picture)}
+        alt={`${t('de', 'teamPhoto')} ${team.name}`}
+        class="team-photo"
+        width="1280"
+        height="853"
+        decoding="async"
+        fetchpriority="high"
+      />
+    </picture>
   </div>
 )}

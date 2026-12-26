@@ -25,6 +25,18 @@ interface Props {
 const { team, sport } = Astro.props
 // Youth squads state their eligible Jahrgänge; adult teams have no age category.
 const age = team ? youthAge(team.name) : null
+// The "Gesucht" badge. Same keys and women's rule as getPosLabel() / IS_WOMEN in
+// public/js/team-page.js: without it the badge arrived late and pushed the page down.
+const POS = {
+  setter: 'posSetter', opposite: 'posOpposite',
+  outside_hitter: 'posOutsideHitter', outside: 'posOutsideHitter',
+  middle_blocker: 'posMiddleBlocker', middle: 'posMiddleBlocker', libero: 'posLibero',
+  point_guard: 'posPointGuard', shooting_guard: 'posShootingGuard',
+  small_forward: 'posSmallForward', power_forward: 'posPowerForward', center: 'posCenter',
+} as Record<string, string>
+const women = team && (/^d\d|^du\d|damen|frauen/i.test(team.name) || /damen|frauen/i.test(team.league))
+const recruiting = (team?.recruiting ?? [])
+  .map((p) => t('de', women && p === 'setter' ? 'posSetterF' : POS[p] ?? 'posPlayer')).join(', ')
 ---
 {team && (
     <section class="team-hero" style="--team-color: var(--kscw-blue);">
@@ -36,6 +48,9 @@ const age = team ? youthAge(team.name) : null
           <h1>{team.fullName}</h1>
           {!team.openForPlayers && (
             <span class="hero-team-full" data-i18n="teamFullBadge">{t('de', 'teamFullBadge')}</span>
+          )}
+          {recruiting && (
+            <span class="hero-looking-for"><strong>{t('de', 'teamTrialLookingFor')}: </strong>{recruiting}</span>
           )}
         </div>
         <p class="team-league">

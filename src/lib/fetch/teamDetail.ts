@@ -58,6 +58,8 @@ export interface TeamDetail {
    * data and reconciles any drift since the last build.
    */
   openForPlayers: boolean
+  /** `teams.recruiting_positions` of an open team, for the "Gesucht" badge; [] when full. */
+  recruiting: string[]
 }
 
 /** 'HH:MM:SS' → 'HH:MM'. Times arrive from Postgres with seconds. */
@@ -121,6 +123,9 @@ export async function getTeamDetail(directusId: string): Promise<TeamDetail | nu
       // a full team that still showed a "get in touch" button would send a
       // prospective player at a team that cannot take them.
       openForPlayers: raw.open_for_players === true,
+      recruiting: raw.open_for_players === true && Array.isArray(raw.recruiting_positions)
+        ? raw.recruiting_positions.map(String).filter((p) => p !== 'other')
+        : [],
     }
   } catch (err) {
     console.warn(`[teamDetail] ${directusId} unavailable — page ships without a hero:`, err)
@@ -131,4 +136,11 @@ export async function getTeamDetail(directusId: string): Promise<TeamDetail | nu
 /** The same asset URL public/js/team-page.js builds, so the two never disagree. */
 export function teamPhotoUrl(picture: string): string {
   return `${DIRECTUS_URL}/assets/${picture}?width=1280&quality=80`
+}
+
+/** AVIF at the widths phones and desktops ask for; about half the bytes of the JPEG above. */
+export function teamPhotoSrcset(picture: string): string {
+  return [640, 828, 1080, 1280]
+    .map((w) => `${DIRECTUS_URL}/assets/${picture}?width=${w}&quality=55&format=avif ${w}w`)
+    .join(', ')
 }

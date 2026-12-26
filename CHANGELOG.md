@@ -2,6 +2,12 @@
 
 All notable changes to the KSC Wiedikon website. This file is the curated, user-facing release record (semver); the same notes appear on the site's feedback page (DE + EN). For commit-level detail see `git log`.
 
+## [1.40.1] — 2026-12-26
+
+### Schneller geladen
+- **Startseite**: Sie lädt rund ein Viertel weniger Daten. Die Spiele unter «Volleyball» und «Basketball» werden erst geladen, wenn man den Tab öffnet.
+- **Logo und Ranglisten**: Das Logo und die Ranglisten sind kleiner und laden schneller.
+
 ## [1.40.0] — 2026-12-16
 
 ### Flüssiger und verspielter

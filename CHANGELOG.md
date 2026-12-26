@@ -2,6 +2,12 @@
 
 All notable changes to the KSC Wiedikon website. This file is the curated, user-facing release record (semver); the same notes appear on the site's feedback page (DE + EN). For commit-level detail see `git log`.
 
+## [1.40.2] — 2026-12-26
+
+### Schnellere Teamseiten
+- **Teamfotos**: Sie laden auf dem Handy rund ein Viertel schneller, bei gleicher Bildqualität.
+- **Ruhiger Seitenaufbau**: Der Hinweis «Gesucht» steht sofort da und verschiebt die Seite nicht mehr.
+
 ## [1.40.1] — 2026-12-26
 
 ### Schneller geladen

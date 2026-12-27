@@ -1200,5 +1200,6 @@
   "seasonsSetsWon": "Sets won",
   "seasonsSetsLost": "Sets lost",
   "seasonsPointsWon": "Points won",
-  "seasonsPointsLost": "Points lost"
+  "seasonsPointsLost": "Points lost",
+  "seasonsOther": "Club derby or draw"
 }

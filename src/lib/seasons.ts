@@ -258,6 +258,8 @@ export function renderSummary(volleyball: SeasonsData, basketball: SeasonsData, 
       ['seasonsStatGames', total('played')],
       ['seasonsStatWins', total('won')],
       ['seasonsLosses', total('lost')],
+      // Derbies of our own teams and draws: with this row the games add up.
+      ['seasonsOther', (d) => num(sum(d.seasons, 'played') - sum(d.seasons, 'won') - sum(d.seasons, 'lost'))],
       ['seasonsStatOpponents', (d) => String(Object.keys(d.opponents).length)],
     ] as Row[]).map(row),
     h('tr', {}, label(tr, 'seasonsStatBest', 'th', { scope: 'row' }), ...both.map((d) =>

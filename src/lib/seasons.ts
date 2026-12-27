@@ -40,8 +40,10 @@ export interface LiveGame {
 
 export type Translate = (key: string) => string
 
-/** Leagues of the grid, best first. 0 is the national NL1 in basketball. */
-const LEAGUES: Record<Sport, number[]> = { volleyball: [1, 2, 3, 4, 5], basketball: [0, 1, 2, 3, 4] }
+/** Leagues, best first. The grid leaves out the national ones no team of ours has played in. */
+const LEAGUES: Record<Sport, number[]> = { volleyball: [-2, -1, 1, 2, 3, 4, 5], basketball: [-2, -1, 0, 1, 2, 3, 4] }
+const NATIONAL: Record<number, string> = { [-2]: 'NLA', [-1]: 'NLB', 0: 'NL1' }
+const leagueName = (level: number) => NATIONAL[level] ?? `${level}. Liga`
 /** A league counts from this many games on: one play-off does not make a member of it. */
 const MIN_LEAGUE_GAMES = 6
 const lastFixed = (sport: Sport) => data[sport].seasons.at(-1)!.season
@@ -72,13 +74,18 @@ export function clubOf(sport: Sport, team: string): string {
 function groupOf(league: string, ourTeam: string): Group {
   const both = `${league} ${ourTeam}`
   if (/U ?-?\d\d/.test(both)) return 'y'
-  return /^Frauen|\dL\w*F$|ClassicsF|NL1|\bD\d|Damen/.test(both) || /F$/.test(league) ? 'w' : 'm'
+  if (/\bMen\b/.test(league)) return 'm'
+  return /^Frauen|Women|\bD\d|Damen/.test(both) || /F$/.test(league) ? 'w' : 'm'
 }
 
 /** The league's level, or undefined for cups, youth and friendlies. */
 function levelOf(league: string): number | undefined {
-  if (/^NL1/.test(league)) return 0
-  const m = /^(?:Frauen|Männer) (\d)\. Liga/.exec(league) ?? /^(\d)L/.exec(league)
+  const name = league.replace(/^(Frauen|Männer) /, '')
+  if (/^(NLA|SB League)/.test(name)) return -2
+  if (/^NLB/.test(name)) return -1
+  if (/^NL1/.test(name)) return 0
+  // "1. Liga" in volleyball (behind the gender), "1LRAF" in basketball.
+  const m = name === league ? /^(\d)L/.exec(name) : /^(\d)\. Liga/.exec(name)
   return m ? Number(m[1]) : undefined
 }
 
@@ -99,8 +106,8 @@ export function toRow(sport: Sport, g: LiveGame): GameRow | null {
   return forfeit ? [...row, 1] : row
 }
 
-/** The best league one of our teams played in, and which team that was. Kept by hand in
- *  seasons.json: these are the top leagues LEAGUES knows, so the games cannot raise it. */
+/** The best league one of our teams played in, and which team that was. seasons.json holds it for
+ *  the past seasons; withLive raises it when a team plays higher. */
 export interface Highest { level: number; group: Group; team: string }
 
 export interface SeasonsData {
@@ -166,6 +173,7 @@ export function withLive(sport: Sport, live: LiveGame[]): SeasonsData {
   const opponents: Record<string, number> = { ...fixed.opponents }
   const games: Record<string, GameRow[]> = {}
   const seasons: Season[] = [...fixed.seasons]
+  let highest = fixed.highest as Highest
   for (const season of [...new Set(unique.map((g) => g.season))].sort()) {
     const all = unique.filter((g) => g.season === season).map((g) => {
       const league = g.league ?? ''
@@ -178,6 +186,12 @@ export function withLive(sport: Sport, live: LiveGame[]): SeasonsData {
       return row ? [{ row, sets: x.g.sets_json }] : []
     })
     const rows = finished.map((x) => x.row)
+    for (const group of ['w', 'm'] as const) {
+      const level = leagues(group)[0]
+      if (level === undefined || level >= highest.level) continue
+      const { g } = all.find((x) => x.group === group && levelOf(x.league) === level)!
+      highest = { level, group, team: (isOurs(g.home_team) ? g.home_team : g.away_team).replace(/^KSC Wiedikon\s*/, '') }
+    }
     for (const r of rows) {
       if (r[8] || r[7] === 3) continue
       const club = clubOf(sport, r[7] === 1 ? r[4] : r[3])
@@ -194,7 +208,7 @@ export function withLive(sport: Sport, live: LiveGame[]): SeasonsData {
       ...scoring(sport, finished),
     })
   }
-  return { sport, highest: fixed.highest as Highest, seasons, opponents, games }
+  return { sport, highest, seasons, opponents, games }
 }
 
 export interface Filter { group: string; outcome: string; query: string }
@@ -218,7 +232,7 @@ const h = (tag: string, attrs: El['attrs'] = {}, ...children: Child[]): El =>
 
 const num = (n: number) => String(n).replace(/\B(?=(\d{3})+$)/g, '’')
 const label = (tr: Translate, key: string, tag = 'span', attrs: El['attrs'] = {}) => h(tag, { ...attrs, 'data-i18n': key }, tr(key))
-const ordinals = (l: number[]) => l.map((x) => (x ? `${x}.` : 'NL1')).join(' ') || '–'
+const ordinals = (l: number[]) => l.map((x) => NATIONAL[x] ?? `${x}.`).join(' ') || '–'
 
 /** Abandoned because of the pandemic: it would pull every average per team down. */
 const ABANDONED = '2020/21'
@@ -263,7 +277,7 @@ export function renderSummary(volleyball: SeasonsData, basketball: SeasonsData, 
       ['seasonsStatOpponents', (d) => String(Object.keys(d.opponents).length)],
     ] as Row[]).map(row),
     h('tr', {}, label(tr, 'seasonsStatBest', 'th', { scope: 'row' }), ...both.map((d) =>
-      h('td', {}, d.highest.level ? `${d.highest.level}. Liga` : 'NL1',
+      h('td', {}, leagueName(d.highest.level),
         h('span', { class: 'who' }, label(tr, d.highest.group === 'w' ? 'seasonsWomen' : 'seasonsMen'), ` ${d.highest.team}`),
         h('span', { class: 'who' }, bestSeasons(d))))),
     h('tr', { class: 'part' }, label(tr, 'seasonsScoring', 'th', { scope: 'colgroup', colspan: '3' })),
@@ -283,6 +297,7 @@ export function renderSummary(volleyball: SeasonsData, basketball: SeasonsData, 
 }
 
 export function renderGrids({ sport, seasons }: SeasonsData, tr: Translate): El[] {
+  const played = (l: number) => seasons.some((s) => s.women.includes(l) || s.men.includes(l))
   return (['women', 'men'] as const).map((k) =>
     h('div', { class: 'card card-body' },
       label(tr, k === 'women' ? 'seasonsWomen' : 'seasonsMen', 'h3', { class: 'grid-title', id: `grid-${k}` }),
@@ -290,8 +305,8 @@ export function renderGrids({ sport, seasons }: SeasonsData, tr: Translate): El[
         h('thead', {}, h('tr', {}, h('td'), ...seasons.map((s, i) =>
           h('th', { scope: 'col' }, h('span', { class: 'sr-only' }, s.season),
             i % 5 === 0 && h('span', { class: 'year', 'aria-hidden': 'true' }, s.season.slice(0, 4)))))),
-        h('tbody', {}, ...LEAGUES[sport].map((l) =>
-          h('tr', {}, l ? h('th', { scope: 'row' }, `${l}. `, label(tr, 'seasonsLeague')) : h('th', { scope: 'row' }, 'NL1'), ...seasons.map((s) =>
+        h('tbody', {}, ...LEAGUES[sport].filter((l) => l > 0 || played(l)).map((l) =>
+          h('tr', {}, l > 0 ? h('th', { scope: 'row' }, `${l}. `, label(tr, 'seasonsLeague')) : h('th', { scope: 'row' }, NATIONAL[l]), ...seasons.map((s) =>
             s[k].includes(l)
               ? h('td', { title: `${s.season}: ${ordinals([l])}` }, h('span', { class: 'cell on', 'aria-hidden': 'true' }), h('span', { class: 'sr-only' }, '✓'))
               : h('td', {}, h('span', { class: 'cell', 'aria-hidden': 'true' })))))))))

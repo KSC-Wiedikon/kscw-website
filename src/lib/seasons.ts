@@ -169,16 +169,21 @@ const num = (n: number) => String(n).replace(/\B(?=(\d{3})+$)/g, '’')
 const label = (tr: Translate, key: string, tag = 'span', attrs: El['attrs'] = {}) => h(tag, { ...attrs, 'data-i18n': key }, tr(key))
 const ordinals = (l: number[]) => l.map((x) => (x ? `${x}.` : 'NL1')).join(' ') || '–'
 
-export function renderStats({ seasons, opponents }: SeasonsData, tr: Translate): El[] {
-  const sum = (k: 'played' | 'won') => seasons.reduce((a, s) => a + s[k], 0)
-  const items: [number, string][] = [
-    [seasons.length, 'seasonsStatSeasons'],
-    [sum('played'), 'seasonsStatGames'],
-    [sum('won'), 'seasonsStatWins'],
-    [Object.keys(opponents).length, 'seasonsStatOpponents'],
+/** Both sports side by side: the body of the table in ClubSummary.astro. */
+export function renderSummary(volleyball: SeasonsData, basketball: SeasonsData, tr: Translate): El[] {
+  const both = [volleyball, basketball]
+  const sum = (d: SeasonsData, k: 'played' | 'won' | 'lost') => num(d.seasons.reduce((n, s) => n + s[k], 0))
+  const best = (d: SeasonsData) => Math.min(...d.seasons.flatMap((s) => [...s.women, ...s.men]))
+  const rows: [string, (d: SeasonsData) => string][] = [
+    ['seasonsStatSeasons', (d) => String(d.seasons.length)],
+    ['seasonsStatGames', (d) => sum(d, 'played')],
+    ['seasonsStatWins', (d) => sum(d, 'won')],
+    ['seasonsLosses', (d) => sum(d, 'lost')],
+    ['seasonsStatOpponents', (d) => String(Object.keys(d.opponents).length)],
+    ['seasonsStatBest', (d) => (best(d) ? `${best(d)}. Liga` : 'NL1')],
   ]
-  return items.map(([n, key]) =>
-    h('div', { class: 'stat-item' }, h('span', { class: 'stat-number' }, num(n)), label(tr, key, 'span', { class: 'stat-label' })))
+  return rows.map(([key, value]) =>
+    h('tr', {}, label(tr, key, 'th', { scope: 'row' }), ...both.map((d) => h('td', {}, value(d)))))
 }
 
 export function renderGrids({ sport, seasons }: SeasonsData, tr: Translate): El[] {

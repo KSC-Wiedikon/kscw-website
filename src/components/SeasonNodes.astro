@@ -1,0 +1,12 @@
+---
+// Renders the elements of src/lib/seasons.ts at build time (see El there).
+import type { El } from '../lib/seasons'
+
+interface Props { nodes: (El | string)[] }
+const { nodes } = Astro.props
+---
+{nodes.map((n) => {
+  if (typeof n === 'string') return n
+  const Tag = n.tag as any
+  return <Tag {...n.attrs}><Astro.self nodes={n.children} /></Tag>
+})}

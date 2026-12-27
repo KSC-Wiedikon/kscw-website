@@ -6,6 +6,7 @@ const pagesToCheck: Array<[string, Lang]> = [
   ['/', 'de'],
   ['/', 'en'],
   ['/club/ueber-uns', 'de'],
+  ['/club/saisons', 'de'],
   ['/club/kontakt', 'de'],
 ];
 

@@ -1,0 +1,170 @@
+---
+// All volleyball seasons since 2007 and basketball seasons since 2010 in numbers. Everything is rendered by src/lib/seasons.ts:
+// here at build time, and again by the island once the current season has loaded.
+import PageLayout from '../../layouts/PageLayout.astro';
+import SeasonNodes from '../../components/SeasonNodes.astro';
+import { directusFetch } from '../../lib/directus';
+import { t } from '../../lib/i18n';
+import { liveQuery, renderGrids, renderOpponents, renderRows, renderStats, withLive, type LiveGame } from '../../lib/seasons';
+
+const locale = 'de';
+const tr = (key: string) => t(locale, key);
+let live: LiveGame[] = [];
+try {
+  live = await directusFetch<LiveGame[]>(liveQuery('volleyball'));
+} catch (err) {
+  console.warn('[saisons] current season unavailable at build time, the page loads it live:', err);
+}
+const data = withLive('volleyball', live);
+---
+<PageLayout
+  title="Alle Saisons und Resultate — KSC Wiedikon"
+  titleKey="clubSaisonsMetaTitle"
+  description={t(locale, 'clubSaisonsMetaDescription')}
+  descriptionKey="clubSaisonsMetaDescription"
+  locale={locale}
+  pageTitle={t(locale, 'seasonsTitle')}
+  pageTitleKey="seasonsTitle"
+  pageSubtitle={t(locale, 'seasonsSubtitle')}
+  pageSubtitleKey="seasonsSubtitle"
+>
+  <section class="stats-section">
+    <div class="container">
+      <div class="sports" id="season-sports">
+        <button type="button" data-sport="volleyball" aria-pressed="true" data-i18n="navVolleyball">{t(locale, 'navVolleyball')}</button>
+        <button type="button" data-sport="basketball" aria-pressed="false" data-i18n="navBasketball">{t(locale, 'navBasketball')}</button>
+      </div>
+      <div class="stats-grid" id="season-stats"><SeasonNodes nodes={renderStats(data, tr)} /></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2 class="seasons-h2" data-i18n="seasonsLeagues">{t(locale, 'seasonsLeagues')}</h2>
+      <p class="seasons-lead" data-i18n="seasonsLeaguesText">{t(locale, 'seasonsLeaguesText')}</p>
+      <div class="grids" id="season-grids"><SeasonNodes nodes={renderGrids(data, tr)} /></div>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container">
+      <h2 class="seasons-h2" data-i18n="seasonsOpponents">{t(locale, 'seasonsOpponents')}</h2>
+      <p class="seasons-lead" data-i18n="seasonsOpponentsText">{t(locale, 'seasonsOpponentsText')}</p>
+      <ol class="card card-body opponents" id="season-opponents"><SeasonNodes nodes={renderOpponents(data)} /></ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2 class="seasons-h2" id="all-seasons" data-i18n="seasonsAll">{t(locale, 'seasonsAll')}</h2>
+      <p class="seasons-lead" data-i18n="seasonsAllText">{t(locale, 'seasonsAllText')}</p>
+      <form class="season-filter" id="season-filter" role="search">
+        <label><span data-i18n="seasonsFilterTeams">{t(locale, 'seasonsFilterTeams')}</span>
+          <select class="form-select" id="f-group">
+            <option value="" data-i18n="seasonsFilterAll">{t(locale, 'seasonsFilterAll')}</option>
+            <option value="w" data-i18n="seasonsWomen">{t(locale, 'seasonsWomen')}</option>
+            <option value="m" data-i18n="seasonsMen">{t(locale, 'seasonsMen')}</option>
+            <option value="y" data-i18n="seasonsColYouth">{t(locale, 'seasonsColYouth')}</option>
+          </select>
+        </label>
+        <label><span data-i18n="seasonsFilterResult">{t(locale, 'seasonsFilterResult')}</span>
+          <select class="form-select" id="f-outcome">
+            <option value="" data-i18n="seasonsFilterAll">{t(locale, 'seasonsFilterAll')}</option>
+            <option value="1" data-i18n="seasonsColWon">{t(locale, 'seasonsColWon')}</option>
+            <option value="-1" data-i18n="seasonsLosses">{t(locale, 'seasonsLosses')}</option>
+          </select>
+        </label>
+        <label class="wide"><span data-i18n="seasonsFilterSearch">{t(locale, 'seasonsFilterSearch')}</span>
+          <input class="form-input" type="search" id="f-query" autocomplete="off" />
+        </label>
+      </form>
+      <p class="season-summary" id="season-summary" aria-live="polite" hidden></p>
+      <div class="table-wrap">
+        <table class="season-table" aria-labelledby="all-seasons">
+          <thead>
+            <tr>
+              <th scope="col" data-i18n="seasonsColSeason">{t(locale, 'seasonsColSeason')}</th>
+              <th scope="col" data-i18n="seasonsWomen">{t(locale, 'seasonsWomen')}</th>
+              <th scope="col" data-i18n="seasonsMen">{t(locale, 'seasonsMen')}</th>
+              <th scope="col" class="youth" data-i18n="seasonsColYouth">{t(locale, 'seasonsColYouth')}</th>
+              <th scope="col" class="num" data-i18n="seasonsColGames">{t(locale, 'seasonsColGames')}</th>
+              <th scope="col" class="num" data-i18n="seasonsColWon">{t(locale, 'seasonsColWon')}</th>
+              <th scope="col" class="num" data-i18n="seasonsColLost">{t(locale, 'seasonsColLost')}</th>
+            </tr>
+          </thead>
+          <tbody id="season-rows"><SeasonNodes nodes={renderRows(data.seasons)} /></tbody>
+        </table>
+      </div>
+      <p class="seasons-note" data-i18n="seasonsNote">{t(locale, 'seasonsNote')}</p>
+      <p class="seasons-note"><a class="btn btn-outline" href="/club/ueber-uns" data-i18n="seasonsBack">{t(locale, 'seasonsBack')}</a></p>
+    </div>
+  </section>
+
+  <script src="../../islands/scroll-animations.ts"></script>
+  <script src="../../islands/seasons.ts"></script>
+</PageLayout>
+
+<style is:global>
+  /* Global: the markup comes from src/lib/seasons.ts, which scoped styles cannot reach. */
+  .stats-section { padding: var(--space-xl) 0 0; }
+  .sports { display: inline-flex; gap: 4px; padding: 4px; margin-bottom: var(--space-lg); border-radius: .75rem; background: var(--bg-muted); box-shadow: inset 0 0 0 1px var(--hairline); }
+  .sports button { min-height: 44px; padding: 0 1rem; border: 0; border-radius: .5rem; background: none; font: inherit; font-size: var(--text-sm); font-weight: 500; color: var(--text-secondary); cursor: pointer; }
+  .sports button[aria-pressed='true'] { background: var(--selected-bg); color: var(--selected-fg); }
+  .sports button:focus-visible { outline: 2px solid var(--kscw-blue); outline-offset: 2px; }
+  .season-filter { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md); margin-bottom: var(--space-md); }
+  .season-filter label span { display: block; margin-bottom: .25rem; font-size: var(--text-sm); color: var(--text-secondary); }
+  .season-filter .wide { grid-column: 1 / -1; }
+  .season-filter :is(select, input) { width: 100%; }
+  @media (min-width: 768px) { .season-filter { grid-template-columns: 12rem 12rem minmax(0, 1fr); } .season-filter .wide { grid-column: auto; } }
+  .season-summary { margin-bottom: var(--space-md); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: var(--space-lg); }
+  .stats-grid .stat-item { padding: 0; }
+  .stat-number, .stat-label { display: block; text-align: left; }
+  .stat-number { font-size: var(--text-3xl); font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+  .stat-label { margin-top: .25rem; font-size: var(--text-sm); font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--text-secondary); }
+  .seasons-h2 { font-size: var(--text-2xl); margin-bottom: var(--space-sm); }
+  .seasons-lead { color: var(--text-secondary); max-width: 60ch; margin-bottom: var(--space-lg); }
+  .seasons-note { color: var(--text-secondary); font-size: var(--text-sm); max-width: 70ch; margin-top: var(--space-md); }
+  .grids { display: grid; gap: var(--space-lg); }
+  .grid-title { margin-bottom: var(--space-sm); }
+
+  .league-grid { width: 100%; table-layout: fixed; border-collapse: collapse; background: none; }
+  .league-grid :is(th, td) { padding: 1px; border: 0; background: none; text-transform: none; letter-spacing: 0; }
+  .league-grid thead td, .league-grid tbody th { width: 4.25rem; }
+  .league-grid tbody th { font-size: .75rem; font-weight: 500; text-align: left; white-space: nowrap; color: var(--text-secondary); }
+  .league-grid thead th { position: relative; height: 1.25rem; }
+  .year { position: absolute; left: 1px; bottom: 2px; font-size: .6875rem; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--text-secondary); }
+  .cell { display: block; height: 1.5rem; border-radius: 3px; background: var(--bg-muted); box-shadow: inset 0 0 0 1px var(--hairline); }
+  .cell.on { background: var(--kscw-blue); box-shadow: none; }
+  :root:not(.light) .cell.on { background: var(--kscw-blue-light); }
+
+  .opponents { list-style: none; display: grid; gap: var(--space-md); margin: 0; }
+  .opponents li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem var(--space-md); }
+  .opp-name { font-weight: 600; overflow-wrap: break-word; }
+  .opp-games { font-variant-numeric: tabular-nums; color: var(--text-secondary); }
+  .opp-track { grid-column: 1 / -1; }
+  .opp-bar { display: block; height: 8px; border-radius: 0 4px 4px 0; background: var(--kscw-blue); }
+  :root:not(.light) .opp-bar { background: var(--kscw-blue-light); }
+
+  .season-table { font-variant-numeric: tabular-nums; }
+  .season-table .num { text-align: right; }
+  .season-toggle { display: inline-flex; align-items: center; gap: .3rem; white-space: nowrap; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: var(--text-sm); font-weight: 600; letter-spacing: 0; color: var(--text-primary); cursor: pointer; }
+  .season-toggle::before { content: ''; width: .4rem; height: .4rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform 150ms ease-out; }
+  .season-toggle[aria-expanded='true']::before { transform: rotate(45deg); }
+  .season-toggle:focus-visible { outline: 2px solid var(--kscw-blue); outline-offset: 2px; }
+  .games { list-style: none; margin: 0; padding: 0; }
+  .games li { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr) auto; gap: .25rem var(--space-md); padding: .5rem 0; border-bottom: 1px solid var(--hairline); font-size: var(--text-sm); }
+  .games li:last-child { border-bottom: 0; }
+  .g-date, .g-league, .g-outcome { color: var(--text-secondary); }
+  .g-league, .g-outcome { display: block; font-size: .75rem; }
+  .g-score { text-align: right; font-weight: 600; }
+  .g-outcome { font-weight: 400; }
+  @media (max-width: 640px) {
+    .season-table .youth { display: none; }
+    .games li { grid-template-columns: minmax(0, 1fr) auto; }
+    .g-date { grid-column: 1 / -1; font-size: .75rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .season-toggle::before { transition: none; } }
+  @media (max-width: 480px) { .season-table :is(th, td) { padding-inline: .2rem; white-space: normal; letter-spacing: 0; } .season-table > thead th { font-size: .625rem; } .season-table > tbody > tr > td { font-size: .8125rem; } }
+  @media print { .cell.on, .opp-bar { print-color-adjust: exact; } }
+</style>

@@ -39,6 +39,13 @@
     "keywords": "kontakt probetraining schnuppern schnuppertraining mitmachen anfänger einsteiger trial training contact join"
   },
   {
+    "url": "/club/saisons",
+    "titleKey": "clubSaisonsMetaTitle",
+    "descKey": "clubSaisonsMetaDescription",
+    "section": "navClub",
+    "keywords": "geschichte ligen gegner statistik archiv history leagues opponents statistics"
+  },
+  {
     "url": "/club/ueber-uns",
     "titleKey": "clubUeberUnsMetaTitle",
     "descKey": "clubUeberUnsMetaDescription",

@@ -1,26 +1,25 @@
 import { describe, expect, it } from 'vitest'
 import { readdirSync, readFileSync } from 'node:fs'
-import fixed from '../../src/data/seasons.json'
-import { clubOf, renderGames, toRow, withLive, won, type GameRow, type LiveGame } from '../../src/lib/seasons'
+import data from '../../src/data/seasons.json'
+import { applyFilter, clubOf, renderGames, tally, toRow, withLive, type GameRow, type LiveGame } from '../../src/lib/seasons'
 
-const dir = 'public/data/volleyball-seasons'
+const fixed = data.volleyball
+const games = (sport: string, season: string): GameRow[] =>
+  JSON.parse(readFileSync(`public/data/seasons/${sport}/${season.slice(0, 4)}.json`, 'utf8'))
 const game = (o: Partial<LiveGame>): LiveGame => ({
   game_id: 'vb_1', season: '2030/31', date: '2030-10-01', home_team: 'KSC Wiedikon H1', away_team: 'Volley S9 2',
   home_score: 3, away_score: 1, sets_json: [{ home: 25, away: 20 }], league: 'Männer 3. Liga Gruppe A', status: 'completed', ...o,
 })
 
-describe('volleyball seasons', () => {
-  it('the totals of every past season match its list of games', () => {
-    expect(readdirSync(dir)).toHaveLength(fixed.seasons.length)
-    for (const s of fixed.seasons) {
-      const rows = (JSON.parse(readFileSync(`${dir}/${s.season.slice(0, 4)}.json`, 'utf8')) as GameRow[]).filter((r) => !r[8])
-      const versus = rows.filter((r) => r[7] !== 3)
-      expect([s.season, rows.length, versus.filter(won).length, versus.filter((r) => !won(r)).length]).toEqual([s.season, s.played, s.won, s.lost])
-    }
+describe('seasons', () => {
+  it.each(['volleyball', 'basketball'] as const)('the totals of every past %s season match its list of games', (sport) => {
+    expect(readdirSync(`public/data/seasons/${sport}`)).toHaveLength(data[sport].seasons.length)
+    for (const s of data[sport].seasons) expect({ season: s.season, ...tally(games(sport, s.season)) })
+      .toEqual({ season: s.season, played: s.played, won: s.won, lost: s.lost })
   })
 
   it('adds a newer season, counting only played games once', () => {
-    const d = withLive([
+    const d = withLive('volleyball', [
       game({}), game({}),                                                                    // the same game twice
       game({ game_id: 'vb_2', home_score: 1, away_score: 3 }),                               // lost
       game({ game_id: 'vb_3', home_score: 3, away_score: 0, sets_json: [{ home: 25, away: 0 }] }), // forfeit
@@ -34,12 +33,30 @@ describe('volleyball seasons', () => {
   })
 
   it('finds the club behind a team name', () => {
-    expect(['Volley S9 D2', 'Rüschlikon 4', 'VBC Volewa Wald H1', 'VBC Neu D1'].map(clubOf))
+    expect(['Volley S9 D2', 'Rüschlikon 4', 'VBC Volewa Wald H1', 'VBC Neu D1'].map((n) => clubOf('volleyball', n)))
       .toEqual(['Volley S9', 'Volley Rüschlikon', 'Volewa Wald', 'VBC Neu'])
   })
 
+  it('reads basketball: league, group, draw and forfeit', () => {
+    const bb = (o: Partial<LiveGame>) => game({ home_team: 'KSC Wiedikon Damen 1 D1', away_team: 'Opfikon Basket D1', sets_json: null, league: '1LRAF', ...o })
+    const live = Array.from({ length: 6 }, (_, i) => bb({ game_id: `bb_${i}`, home_score: 60, away_score: 50 }))
+    const d = withLive('basketball', [...live,
+      bb({ game_id: 'bb_7', league: 'MixU12M', home_team: 'KSC Wiedikon HU12', home_score: 4, away_score: 4 }),
+      bb({ game_id: 'bb_8', home_score: 0, away_score: 20 }),
+    ])
+    expect(d.seasons.at(-1)).toMatchObject({ women: [1], men: [], youth: [12], played: 7, won: 6, lost: 0 })
+    expect(applyFilter(d.games['2030/31'], { group: 'y', outcome: '', query: '' })).toHaveLength(1)
+  })
+
+  it('filters by group, outcome and text', () => {
+    const rows = games('volleyball', '2010/11')
+    const found = applyFilter(rows, { group: 'w', outcome: '1', query: 'uster' })
+    expect(found.length).toBeGreaterThan(0)
+    expect(found.every((r) => r[1] === 'w' && /uster/i.test(r[3] + r[4]) && tally([r]).won === 1)).toBe(true)
+  })
+
   it('keeps team names as text', () => {
-    const list = renderGames([toRow(game({ away_team: '<img src=x>' }))!], (k) => k)
+    const list = renderGames([toRow('volleyball', game({ away_team: '<img src=x>' }))!], (k) => k)
     expect(JSON.stringify(list)).toContain('{"tag":"span","attrs":{},"children":["<img src=x>"]}')
   })
 })

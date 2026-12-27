@@ -17,3 +17,17 @@ test('a new season appears by itself, and opening a season lists its games', asy
   await page.getByRole('button', { name: '2010/11' }).click();
   await expect(page.locator('#games-2010 li')).toHaveCount(139);
 });
+
+test('basketball and the filter', async ({ page }) => {
+  await page.route('**/items/games?*', (r) => r.fulfill({ json: { data: [] } }));
+  await gotoWithLang(page, '/club/saisons', 'de');
+  await page.getByRole('button', { name: 'Basketball', exact: true }).and(page.locator('[data-sport]')).click();
+  await expect(page.locator('.season-toggle')).toHaveCount(16);
+  await page.getByLabel('Teams').selectOption('w');
+  await page.getByLabel('Resultat').selectOption('1');
+  await page.getByLabel('Gegner, Team oder Liga suchen').fill('opfikon');
+  await expect(page.locator('#season-summary')).toContainText('Niederlagen: 0');
+  await page.locator('.season-toggle').first().click();
+  await expect(page.locator('.games-row:not([hidden]) li').first()).toContainText(/opfikon/i);
+  await expect(page.locator('.games-row:not([hidden]) .g-outcome').first()).toHaveText('Sieg');
+});

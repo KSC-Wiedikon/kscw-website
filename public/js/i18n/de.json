@@ -1154,9 +1154,9 @@
   "liveWatch": "Ansehen",
   "liveScopeNote": "Zeigt das Spiel auf der Anzeigetafel in unserer Halle. Auswärtsspiele erscheinen hier nicht.",
   "clubSaisonsMetaTitle": "Alle Saisons und Resultate — KSC Wiedikon",
-  "clubSaisonsMetaDescription": "Alle Spiele und Resultate des KSC Wiedikon: Volleyball seit 2007, Basketball seit 2010, mit Ligen und häufigsten Gegnern.",
+  "clubSaisonsMetaDescription": "Alle Spiele und Resultate des KSC Wiedikon in Volleyball und Basketball seit der Saison 2010/11, mit Ligen und häufigsten Gegnern.",
   "seasonsTitle": "Alle Saisons und Resultate",
-  "seasonsSubtitle": "Volleyball seit 2007, Basketball seit 2010",
+  "seasonsSubtitle": "Volleyball und Basketball seit 2010/11",
   "seasonsStatSeasons": "Saisons",
   "seasonsStatGames": "Gespielte Spiele",
   "seasonsStatOpponents": "Gegnervereine",
@@ -1190,5 +1190,7 @@
   "seasonsFilterAll": "Alle",
   "seasonsFilterResult": "Resultat",
   "seasonsFilterSearch": "Gegner, Team oder Liga suchen",
-  "aboutHistoryText3": "Seit 2007 haben unsere Volleyballteams über 2800 Spiele gegen mehr als 80 Vereine bestritten. In acht Saisons war ein Frauenteam in der 1. Liga dabei. Im Basketball sind es seit 2010 über 1600 Spiele, und in der Saison 2024/25 spielten die Frauen in der nationalen NL1."
+  "aboutHistoryText3": "In sieben Saisons seit 2010 war ein Volleyball-Frauenteam in der 1. Liga dabei, und 2024/25 spielten die Basketball-Frauen in der nationalen NL1.",
+  "seasonsSummary": "Seit der Saison 2010/11",
+  "seasonsStatBest": "Höchste Liga"
 }

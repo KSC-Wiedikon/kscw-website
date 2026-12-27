@@ -1,0 +1,41 @@
+---
+// Volleyball and basketball side by side since 2010/11. Used by the seasons page and the
+// club history on the About page; src/islands/club-summary.ts keeps it current.
+import SeasonNodes from './SeasonNodes.astro'
+import { directusFetch } from '../lib/directus'
+import { t } from '../lib/i18n'
+import { liveQuery, renderSummary, withLive, type LiveGame, type Sport } from '../lib/seasons'
+
+const locale = 'de'
+const load = async (sport: Sport) => {
+  try {
+    return withLive(sport, await directusFetch<LiveGame[]>(liveQuery(sport)))
+  } catch (err) {
+    console.warn(`[ClubSummary] current ${sport} season unavailable at build time:`, err)
+    return withLive(sport, [])
+  }
+}
+const [vb, bb] = await Promise.all([load('volleyball'), load('basketball')])
+---
+<table class="club-summary">
+  <caption data-i18n="seasonsSummary">{t(locale, 'seasonsSummary')}</caption>
+  <thead>
+    <tr>
+      <td></td>
+      <th scope="col" data-i18n="navVolleyball">{t(locale, 'navVolleyball')}</th>
+      <th scope="col" data-i18n="navBasketball">{t(locale, 'navBasketball')}</th>
+    </tr>
+  </thead>
+  <tbody id="club-summary"><SeasonNodes nodes={renderSummary(vb, bb, (key) => t(locale, key))} /></tbody>
+</table>
+<script src="../islands/club-summary.ts"></script>
+
+<style is:global>
+  /* Global: the rows come from src/lib/seasons.ts, which scoped styles cannot reach. */
+  .club-summary { width: 100%; max-width: 36rem; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .club-summary caption { padding-bottom: var(--space-sm); text-align: left; font-weight: 600; color: var(--text-primary); }
+  .club-summary :is(th, td) { padding: .625rem .5rem; border-bottom: 1px solid var(--hairline); background: none; text-align: right; text-transform: none; letter-spacing: 0; white-space: normal; }
+  .club-summary thead th { font-size: var(--text-sm); font-weight: 600; color: var(--text-primary); }
+  .club-summary tbody th { padding-left: 0; text-align: left; font-size: var(--text-sm); font-weight: 400; color: var(--text-secondary); }
+  .club-summary tbody td { font-weight: 600; color: var(--text-primary); }
+</style>

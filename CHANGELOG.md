@@ -2,6 +2,12 @@
 
 All notable changes to the KSC Wiedikon website. This file is the curated, user-facing release record (semver); the same notes appear on the site's feedback page (DE + EN). For commit-level detail see `git log`.
 
+## [1.41.0] — 2026-12-27
+
+### Vereinsgeschichte in Zahlen
+- **Neue Seite «Alle Saisons und Resultate»**: Alle Spiele unserer Teams mit Resultat: Volleyball seit 2007, Basketball seit 2010, dazu die Ligen jeder Saison und die häufigsten Gegner. Die laufende Saison aktualisiert sich nach jedem Resultat. Du findest die Seite unter «Über uns».
+- **Filter**: Nach Frauen, Männern oder Nachwuchs, nach Siegen oder Niederlagen und nach Gegner, Team oder Liga.
+
 ## [1.40.2] — 2026-12-26
 
 ### Schnellere Teamseiten

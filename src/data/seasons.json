@@ -1,0 +1,188 @@
+{
+  "opponents": 88,
+  "games": 3121,
+  "topOpponents": [
+    {
+      "name": "VBC Züri Unterland",
+      "games": 226
+    },
+    {
+      "name": "VBC Rämi",
+      "games": 218
+    },
+    {
+      "name": "VBC Voléro Zürich",
+      "games": 214
+    },
+    {
+      "name": "VBC Einsiedeln",
+      "games": 209
+    },
+    {
+      "name": "Volley Uster",
+      "games": 204
+    },
+    {
+      "name": "VBC Wetzikon",
+      "games": 196
+    },
+    {
+      "name": "Wädivolley",
+      "games": 184
+    },
+    {
+      "name": "Volley Rüschlikon",
+      "games": 137
+    },
+    {
+      "name": "VBC Limmattal",
+      "games": 124
+    },
+    {
+      "name": "S 9",
+      "games": 115
+    }
+  ],
+  "seasons": [
+    {
+      "season": "2007/08",
+      "women": [2, 4],
+      "men": [3, 4],
+      "youth": [18, 21],
+      "games": 146
+    },
+    {
+      "season": "2008/09",
+      "women": [2, 3, 4],
+      "men": [3, 4],
+      "youth": [18, 21],
+      "games": 170
+    },
+    {
+      "season": "2009/10",
+      "women": [1, 2, 4],
+      "men": [2, 4],
+      "youth": [18, 21],
+      "games": 145
+    },
+    {
+      "season": "2010/11",
+      "women": [2, 3, 4],
+      "men": [2, 4],
+      "youth": [16, 18, 22],
+      "games": 139
+    },
+    {
+      "season": "2011/12",
+      "women": [2, 3, 4],
+      "men": [3, 4],
+      "youth": [17, 19, 23],
+      "games": 140
+    },
+    {
+      "season": "2012/13",
+      "women": [1, 2, 4, 5],
+      "men": [3],
+      "youth": [19, 23],
+      "games": 144
+    },
+    {
+      "season": "2013/14",
+      "women": [1, 3, 4, 5],
+      "men": [3, 4],
+      "youth": [17, 19, 23],
+      "games": 132
+    },
+    {
+      "season": "2014/15",
+      "women": [1, 2, 4, 5],
+      "men": [3],
+      "youth": [17, 19, 23],
+      "games": 151
+    },
+    {
+      "season": "2015/16",
+      "women": [2, 3, 4, 5],
+      "men": [3, 4],
+      "youth": [17, 19, 23],
+      "games": 139
+    },
+    {
+      "season": "2016/17",
+      "women": [2, 3, 5],
+      "men": [3, 4],
+      "youth": [17, 19, 23],
+      "games": 156
+    },
+    {
+      "season": "2017/18",
+      "women": [2, 3, 4, 5],
+      "men": [3],
+      "youth": [17, 19, 23],
+      "games": 197
+    },
+    {
+      "season": "2018/19",
+      "women": [2, 3, 4, 5],
+      "men": [3],
+      "youth": [23],
+      "games": 124
+    },
+    {
+      "season": "2019/20",
+      "women": [1, 3, 4, 5],
+      "men": [3, 4],
+      "youth": [19, 20, 23],
+      "games": 137
+    },
+    {
+      "season": "2020/21",
+      "women": [1, 3, 5],
+      "men": [2, 4],
+      "youth": [23],
+      "games": 117
+    },
+    {
+      "season": "2021/22",
+      "women": [1, 3, 5],
+      "men": [2, 3, 4],
+      "youth": [19, 20, 23],
+      "games": 172
+    },
+    {
+      "season": "2022/23",
+      "women": [1, 2, 4, 5],
+      "men": [2, 3, 4],
+      "youth": [19, 23],
+      "games": 171
+    },
+    {
+      "season": "2023/24",
+      "women": [2, 4, 5],
+      "men": [2, 3, 4],
+      "youth": [19, 20, 23],
+      "games": 171
+    },
+    {
+      "season": "2024/25",
+      "women": [2, 3, 4, 5],
+      "men": [3, 4],
+      "youth": [20, 23],
+      "games": 192
+    },
+    {
+      "season": "2025/26",
+      "women": [3, 5],
+      "men": [2, 3, 4],
+      "youth": [23],
+      "games": 199
+    },
+    {
+      "season": "2026/27",
+      "women": [2, 3, 5],
+      "men": [2, 4],
+      "youth": [20, 23],
+      "games": 179
+    }
+  ]
+}

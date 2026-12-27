@@ -1154,9 +1154,9 @@
   "liveWatch": "Watch",
   "liveScopeNote": "Shows the match on the scoreboard in our hall. Away games do not appear here.",
   "clubSaisonsMetaTitle": "All seasons and results — KSC Wiedikon",
-  "clubSaisonsMetaDescription": "All games and results of KSC Wiedikon: volleyball since 2007, basketball since 2010, with leagues and most frequent opponents.",
+  "clubSaisonsMetaDescription": "All games and results of KSC Wiedikon in volleyball and basketball since the 2010/11 season, with leagues and most frequent opponents.",
   "seasonsTitle": "All seasons and results",
-  "seasonsSubtitle": "Volleyball since 2007, basketball since 2010",
+  "seasonsSubtitle": "Volleyball and basketball since 2010/11",
   "seasonsStatSeasons": "Seasons",
   "seasonsStatGames": "Games played",
   "seasonsStatOpponents": "Opposing clubs",
@@ -1190,5 +1190,7 @@
   "seasonsFilterAll": "All",
   "seasonsFilterResult": "Result",
   "seasonsFilterSearch": "Search opponent, team or league",
-  "aboutHistoryText3": "Since 2007 our volleyball teams have played over 2800 games against more than 80 clubs. In eight seasons a women's team played in the 1. Liga. In basketball it has been over 1600 games since 2010, and in the 2024/25 season the women played in the national NL1."
+  "aboutHistoryText3": "In seven seasons since 2010 a women's volleyball team played in the 1. Liga, and in 2024/25 the basketball women played in the national NL1.",
+  "seasonsSummary": "Since the 2010/11 season",
+  "seasonsStatBest": "Highest league"
 }

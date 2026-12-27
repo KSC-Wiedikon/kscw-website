@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { readdirSync, readFileSync } from 'node:fs'
 import data from '../../src/data/seasons.json'
-import { applyFilter, clubOf, renderGames, renderSummary, tally, toRow, withLive, type GameRow, type LiveGame } from '../../src/lib/seasons'
+import { applyFilter, clubOf, renderGames, renderSummary, tally, teamCount, toRow, withLive, type GameRow, type LiveGame } from '../../src/lib/seasons'
 
 const fixed = data.volleyball
 const games = (sport: string, season: string): GameRow[] =>
@@ -14,8 +14,8 @@ const game = (o: Partial<LiveGame>): LiveGame => ({
 describe('seasons', () => {
   it.each(['volleyball', 'basketball'] as const)('the totals of every past %s season match its list of games', (sport) => {
     expect(readdirSync(`public/data/seasons/${sport}`)).toHaveLength(data[sport].seasons.length)
-    for (const s of data[sport].seasons) expect({ season: s.season, ...tally(games(sport, s.season)) })
-      .toEqual({ season: s.season, played: s.played, won: s.won, lost: s.lost })
+    for (const s of data[sport].seasons) expect({ season: s.season, teams: teamCount(games(sport, s.season)), ...tally(games(sport, s.season)) })
+      .toEqual({ season: s.season, teams: s.teams, played: s.played, won: s.won, lost: s.lost })
   })
 
   it('both sports start with the same season, and the summary compares them', () => {
@@ -23,6 +23,15 @@ describe('seasons', () => {
     const text = JSON.stringify(renderSummary(withLive('volleyball', []), withLive('basketball', []), (k) => k))
     expect(text).toContain('"1. Liga"')
     expect(text).toContain('"NL1"')
+  })
+
+  it('averages per team leave out the running and the abandoned season', () => {
+    const season = (name: string, teams: number, played: number, won: number) =>
+      ({ season: name, women: [1], men: [], youth: [], teams, played, won, lost: played - won })
+    const d = { sport: 'volleyball' as const, highest: { level: 1, group: 'w' as const, team: 'D1' }, opponents: {}, games: {}, seasons: [season('2019/20', 10, 150, 60), season('2020/21', 10, 2, 1), season('2030/31', 10, 50, 40)] }
+    const cells = (now: string) => renderSummary(d, d, (k) => k, new Date(now)).map((r) => (r.children[1] as { children: string[] })?.children[0])
+    expect(cells('2030-12-27').slice(-6)).toEqual([undefined, '50%', undefined, '15.0', '6.0', '9.0'])
+    expect(cells('2031-07-02').slice(-3)).toEqual(['10.0', '5.0', '5.0']) // 2030/31 is over: (150 + 50) / 20
   })
 
   it('adds a newer season, counting only played games once', () => {

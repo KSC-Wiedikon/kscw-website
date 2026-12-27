@@ -37,5 +37,7 @@ const [vb, bb] = await Promise.all([load('volleyball'), load('basketball')])
   .club-summary :is(th, td) { padding: .625rem .5rem; border-bottom: 1px solid var(--hairline); background: none; text-align: right; text-transform: none; letter-spacing: 0; white-space: normal; }
   .club-summary thead th { font-size: var(--text-sm); font-weight: 600; color: var(--text-primary); }
   .club-summary tbody th { padding-left: 0; text-align: left; font-size: var(--text-sm); font-weight: 400; color: var(--text-secondary); }
+  .club-summary tbody .part th { padding-top: var(--space-lg); font-weight: 600; color: var(--text-primary); }
+  .club-summary .who { display: block; font-size: .75rem; font-weight: 400; color: var(--text-secondary); }
   .club-summary tbody td { font-weight: 600; color: var(--text-primary); }
 </style>

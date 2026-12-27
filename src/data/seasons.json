@@ -1,5 +1,6 @@
 {
  "volleyball": {
+  "highest": {"level": 1, "group": "w", "team": "D1"},
   "seasons": [
    {
     "season": "2010/11",
@@ -8,7 +9,8 @@
     "youth": [16, 18, 22],
     "played": 139,
     "won": 68,
-    "lost": 71
+    "lost": 71,
+    "teams": 10
    },
    {
     "season": "2011/12",
@@ -17,7 +19,8 @@
     "youth": [17, 19, 23],
     "played": 140,
     "won": 78,
-    "lost": 62
+    "lost": 62,
+    "teams": 10
    },
    {
     "season": "2012/13",
@@ -26,7 +29,8 @@
     "youth": [19, 23],
     "played": 143,
     "won": 71,
-    "lost": 72
+    "lost": 72,
+    "teams": 10
    },
    {
     "season": "2013/14",
@@ -35,7 +39,8 @@
     "youth": [17, 19, 23],
     "played": 131,
     "won": 70,
-    "lost": 61
+    "lost": 61,
+    "teams": 10
    },
    {
     "season": "2014/15",
@@ -44,7 +49,8 @@
     "youth": [17, 19, 23],
     "played": 151,
     "won": 45,
-    "lost": 106
+    "lost": 106,
+    "teams": 10
    },
    {
     "season": "2015/16",
@@ -53,7 +59,8 @@
     "youth": [17, 19, 23],
     "played": 138,
     "won": 52,
-    "lost": 86
+    "lost": 86,
+    "teams": 10
    },
    {
     "season": "2016/17",
@@ -62,7 +69,8 @@
     "youth": [17, 19, 23],
     "played": 156,
     "won": 103,
-    "lost": 51
+    "lost": 51,
+    "teams": 12
    },
    {
     "season": "2017/18",
@@ -71,7 +79,8 @@
     "youth": [17, 19, 23],
     "played": 189,
     "won": 99,
-    "lost": 89
+    "lost": 89,
+    "teams": 13
    },
    {
     "season": "2018/19",
@@ -80,7 +89,8 @@
     "youth": [23],
     "played": 124,
     "won": 71,
-    "lost": 51
+    "lost": 51,
+    "teams": 9
    },
    {
     "season": "2019/20",
@@ -89,7 +99,8 @@
     "youth": [19, 20, 23],
     "played": 125,
     "won": 70,
-    "lost": 55
+    "lost": 55,
+    "teams": 10
    },
    {
     "season": "2020/21",
@@ -98,7 +109,8 @@
     "youth": [23],
     "played": 2,
     "won": 1,
-    "lost": 1
+    "lost": 1,
+    "teams": 0
    },
    {
     "season": "2021/22",
@@ -107,7 +119,8 @@
     "youth": [19, 20, 23],
     "played": 167,
     "won": 76,
-    "lost": 89
+    "lost": 89,
+    "teams": 12
    },
    {
     "season": "2022/23",
@@ -116,7 +129,8 @@
     "youth": [19, 23],
     "played": 166,
     "won": 67,
-    "lost": 98
+    "lost": 98,
+    "teams": 10
    },
    {
     "season": "2023/24",
@@ -125,7 +139,8 @@
     "youth": [19, 20, 23],
     "played": 145,
     "won": 49,
-    "lost": 94
+    "lost": 94,
+    "teams": 12
    },
    {
     "season": "2024/25",
@@ -134,7 +149,8 @@
     "youth": [20, 23],
     "played": 186,
     "won": 93,
-    "lost": 93
+    "lost": 93,
+    "teams": 11
    },
    {
     "season": "2025/26",
@@ -143,7 +159,8 @@
     "youth": [23],
     "played": 189,
     "won": 93,
-    "lost": 96
+    "lost": 96,
+    "teams": 11
    }
   ],
   "opponents": {
@@ -326,6 +343,7 @@
   }
  },
  "basketball": {
+  "highest": {"level": 0, "group": "w", "team": "Lions"},
   "seasons": [
    {
     "season": "2010/11",
@@ -334,7 +352,8 @@
     "youth": [20],
     "played": 40,
     "won": 10,
-    "lost": 30
+    "lost": 30,
+    "teams": 2
    },
    {
     "season": "2011/12",
@@ -343,7 +362,8 @@
     "youth": [16],
     "played": 51,
     "won": 8,
-    "lost": 43
+    "lost": 43,
+    "teams": 4
    },
    {
     "season": "2012/13",
@@ -352,7 +372,8 @@
     "youth": [],
     "played": 43,
     "won": 13,
-    "lost": 30
+    "lost": 30,
+    "teams": 3
    },
    {
     "season": "2013/14",
@@ -361,7 +382,8 @@
     "youth": [],
     "played": 49,
     "won": 28,
-    "lost": 21
+    "lost": 21,
+    "teams": 3
    },
    {
     "season": "2014/15",
@@ -370,7 +392,8 @@
     "youth": [14, 18],
     "played": 49,
     "won": 36,
-    "lost": 12
+    "lost": 12,
+    "teams": 4
    },
    {
     "season": "2015/16",
@@ -379,7 +402,8 @@
     "youth": [],
     "played": 46,
     "won": 19,
-    "lost": 26
+    "lost": 26,
+    "teams": 3
    },
    {
     "season": "2016/17",
@@ -388,7 +412,8 @@
     "youth": [],
     "played": 45,
     "won": 33,
-    "lost": 12
+    "lost": 12,
+    "teams": 3
    },
    {
     "season": "2017/18",
@@ -397,7 +422,8 @@
     "youth": [12],
     "played": 79,
     "won": 46,
-    "lost": 31
+    "lost": 31,
+    "teams": 5
    },
    {
     "season": "2018/19",
@@ -406,7 +432,8 @@
     "youth": [6, 12],
     "played": 99,
     "won": 52,
-    "lost": 45
+    "lost": 45,
+    "teams": 8
    },
    {
     "season": "2019/20",
@@ -415,7 +442,8 @@
     "youth": [6, 12, 14],
     "played": 106,
     "won": 47,
-    "lost": 57
+    "lost": 57,
+    "teams": 9
    },
    {
     "season": "2020/21",
@@ -424,7 +452,8 @@
     "youth": [6, 12],
     "played": 56,
     "won": 19,
-    "lost": 33
+    "lost": 33,
+    "teams": 6
    },
    {
     "season": "2021/22",
@@ -433,7 +462,8 @@
     "youth": [10, 12, 14, 16, 18],
     "played": 162,
     "won": 70,
-    "lost": 82
+    "lost": 82,
+    "teams": 13
    },
    {
     "season": "2022/23",
@@ -442,7 +472,8 @@
     "youth": [10, 12, 14, 16, 18],
     "played": 182,
     "won": 87,
-    "lost": 93
+    "lost": 93,
+    "teams": 12
    },
    {
     "season": "2023/24",
@@ -451,7 +482,8 @@
     "youth": [10, 12, 14, 16, 18],
     "played": 181,
     "won": 102,
-    "lost": 74
+    "lost": 74,
+    "teams": 16
    },
    {
     "season": "2024/25",
@@ -460,7 +492,8 @@
     "youth": [10, 12, 14, 16, 18],
     "played": 200,
     "won": 95,
-    "lost": 102
+    "lost": 102,
+    "teams": 17
    },
    {
     "season": "2025/26",
@@ -469,7 +502,8 @@
     "youth": [10, 12, 14, 16, 18],
     "played": 213,
     "won": 112,
-    "lost": 96
+    "lost": 96,
+    "teams": 15
    }
   ],
   "opponents": {

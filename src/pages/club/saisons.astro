@@ -1,26 +1,24 @@
 ---
-// 20 volleyball seasons in numbers. src/data/seasons.json is a fixed snapshot of the
-// club's fixture archive (Swiss Volley Game Center): SCHEDULED games, no results. A league
-// counts from 6 games on, so a single play-off does not make the club a member of it.
+// All volleyball seasons since 2007 in numbers. Everything is rendered by src/lib/seasons.ts:
+// here at build time, and again by the island once the current season has loaded.
 import PageLayout from '../../layouts/PageLayout.astro';
+import SeasonNodes from '../../components/SeasonNodes.astro';
+import { directusFetch } from '../../lib/directus';
 import { t } from '../../lib/i18n';
-import data from '../../data/seasons.json';
+import { LIVE_QUERY, renderGrids, renderOpponents, renderRows, renderStats, withLive, type LiveGame } from '../../lib/seasons';
 
 const locale = 'de';
-const LEAGUES = [1, 2, 3, 4, 5];
-const { seasons } = data;
-const newestFirst = [...seasons].reverse();
-const max = data.topOpponents[0].games;
-const groups = [
-  { key: 'women', title: 'seasonsWomen' },
-  { key: 'men', title: 'seasonsMen' },
-] as const;
-const ordinals = (leagues: number[]) => leagues.map((l) => `${l}.`).join(' ') || '–';
-const number = (n: number) => String(n).replace(/\B(?=(\d{3})+$)/g, '’');
-const womenFirst = seasons.filter((s) => s.women.includes(1)).length;
+const tr = (key: string) => t(locale, key);
+let live: LiveGame[] = [];
+try {
+  live = await directusFetch<LiveGame[]>(LIVE_QUERY);
+} catch (err) {
+  console.warn('[saisons] current season unavailable at build time, the page loads it live:', err);
+}
+const data = withLive(live);
 ---
 <PageLayout
-  title="20 Saisons Volleyball — KSC Wiedikon"
+  title="Volleyball-Saisons seit 2007 — KSC Wiedikon"
   titleKey="clubSaisonsMetaTitle"
   description={t(locale, 'clubSaisonsMetaDescription')}
   descriptionKey="clubSaisonsMetaDescription"
@@ -32,24 +30,7 @@ const womenFirst = seasons.filter((s) => s.women.includes(1)).length;
 >
   <section class="stats-section">
     <div class="container">
-      <div class="stats-grid">
-        <div class="stat-item">
-          <span class="stat-number">{seasons.length}</span>
-          <span class="stat-label" data-i18n="seasonsStatSeasons">{t(locale, 'seasonsStatSeasons')}</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-number">{number(data.games)}</span>
-          <span class="stat-label" data-i18n="seasonsStatGames">{t(locale, 'seasonsStatGames')}</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-number">{data.opponents}</span>
-          <span class="stat-label" data-i18n="seasonsStatOpponents">{t(locale, 'seasonsStatOpponents')}</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-number">{womenFirst}</span>
-          <span class="stat-label" data-i18n="seasonsStatFirst">{t(locale, 'seasonsStatFirst')}</span>
-        </div>
-      </div>
+      <div class="stats-grid" id="season-stats"><SeasonNodes nodes={renderStats(data, tr)} /></div>
     </div>
   </section>
 
@@ -57,34 +38,7 @@ const womenFirst = seasons.filter((s) => s.women.includes(1)).length;
     <div class="container">
       <h2 class="seasons-h2" data-i18n="seasonsLeagues">{t(locale, 'seasonsLeagues')}</h2>
       <p class="seasons-lead" data-i18n="seasonsLeaguesText">{t(locale, 'seasonsLeaguesText')}</p>
-      <div class="grids">
-        {groups.map((g) => (
-          <div class="card card-body">
-            <h3 class="grid-title" id={`grid-${g.key}`} data-i18n={g.title}>{t(locale, g.title)}</h3>
-            <table class="league-grid" aria-labelledby={`grid-${g.key}`}>
-              <thead>
-                <tr>
-                  <td></td>
-                  {seasons.map((s, i) => (
-                    <th scope="col"><span class="sr-only">{s.season}</span>{i % 5 === 0 && <span class="year" aria-hidden="true">{s.season.slice(0, 4)}</span>}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {LEAGUES.map((l) => (
-                  <tr>
-                    <th scope="row">{l}. <span data-i18n="seasonsLeague">{t(locale, 'seasonsLeague')}</span></th>
-                    {seasons.map((s) => {
-                      const on = (s[g.key] as number[]).includes(l);
-                      return <td title={on ? `${s.season}: ${l}.` : undefined}><span class:list={['cell', { on }]} aria-hidden="true"></span>{on && <span class="sr-only">✓</span>}</td>;
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ))}
-      </div>
+      <div class="grids" id="season-grids"><SeasonNodes nodes={renderGrids(data, tr)} /></div>
     </div>
   </section>
 
@@ -92,21 +46,14 @@ const womenFirst = seasons.filter((s) => s.women.includes(1)).length;
     <div class="container">
       <h2 class="seasons-h2" data-i18n="seasonsOpponents">{t(locale, 'seasonsOpponents')}</h2>
       <p class="seasons-lead" data-i18n="seasonsOpponentsText">{t(locale, 'seasonsOpponentsText')}</p>
-      <ol class="card card-body opponents">
-        {data.topOpponents.map((o) => (
-          <li>
-            <span class="opp-name">{o.name}</span>
-            <span class="opp-games">{o.games}</span>
-            <span class="opp-track" aria-hidden="true"><span class="opp-bar" style={`width: ${Math.round((o.games / max) * 100)}%`}></span></span>
-          </li>
-        ))}
-      </ol>
+      <ol class="card card-body opponents" id="season-opponents"><SeasonNodes nodes={renderOpponents(data)} /></ol>
     </div>
   </section>
 
   <section class="section">
     <div class="container">
       <h2 class="seasons-h2" id="all-seasons" data-i18n="seasonsAll">{t(locale, 'seasonsAll')}</h2>
+      <p class="seasons-lead" data-i18n="seasonsAllText">{t(locale, 'seasonsAllText')}</p>
       <div class="table-wrap">
         <table class="season-table" aria-labelledby="all-seasons">
           <thead>
@@ -114,21 +61,13 @@ const womenFirst = seasons.filter((s) => s.women.includes(1)).length;
               <th scope="col" data-i18n="seasonsColSeason">{t(locale, 'seasonsColSeason')}</th>
               <th scope="col" data-i18n="seasonsWomen">{t(locale, 'seasonsWomen')}</th>
               <th scope="col" data-i18n="seasonsMen">{t(locale, 'seasonsMen')}</th>
-              <th scope="col" data-i18n="seasonsColYouth">{t(locale, 'seasonsColYouth')}</th>
+              <th scope="col" class="youth" data-i18n="seasonsColYouth">{t(locale, 'seasonsColYouth')}</th>
               <th scope="col" class="num" data-i18n="seasonsColGames">{t(locale, 'seasonsColGames')}</th>
+              <th scope="col" class="num" data-i18n="seasonsColWon">{t(locale, 'seasonsColWon')}</th>
+              <th scope="col" class="num" data-i18n="seasonsColLost">{t(locale, 'seasonsColLost')}</th>
             </tr>
           </thead>
-          <tbody>
-            {newestFirst.map((s) => (
-              <tr>
-                <th scope="row">{s.season}</th>
-                <td>{ordinals(s.women)}</td>
-                <td>{ordinals(s.men)}</td>
-                <td>{s.youth.map((u) => `U${u}`).join(' ')}</td>
-                <td class="num">{s.games}</td>
-              </tr>
-            ))}
-          </tbody>
+          <tbody id="season-rows"><SeasonNodes nodes={renderRows(data)} /></tbody>
         </table>
       </div>
       <p class="seasons-note" data-i18n="seasonsNote">{t(locale, 'seasonsNote')}</p>
@@ -137,9 +76,11 @@ const womenFirst = seasons.filter((s) => s.women.includes(1)).length;
   </section>
 
   <script src="../../islands/scroll-animations.ts"></script>
+  <script src="../../islands/seasons.ts"></script>
 </PageLayout>
 
-<style>
+<style is:global>
+  /* Global: the markup comes from src/lib/seasons.ts, which scoped styles cannot reach. */
   .stats-section { padding: var(--space-xl) 0 0; }
   .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: var(--space-lg); }
   .stat-number, .stat-label { display: block; text-align: left; }
@@ -159,7 +100,7 @@ const womenFirst = seasons.filter((s) => s.women.includes(1)).length;
   .year { position: absolute; left: 1px; bottom: 2px; font-size: .6875rem; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--text-secondary); }
   .cell { display: block; height: 1.5rem; border-radius: 3px; background: var(--bg-muted); box-shadow: inset 0 0 0 1px var(--hairline); }
   .cell.on { background: var(--kscw-blue); box-shadow: none; }
-  :global(:root:not(.light)) .cell.on { background: var(--kscw-blue-light); }
+  :root:not(.light) .cell.on { background: var(--kscw-blue-light); }
 
   .opponents { list-style: none; display: grid; gap: var(--space-md); margin: 0; }
   .opponents li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem var(--space-md); }
@@ -167,10 +108,27 @@ const womenFirst = seasons.filter((s) => s.women.includes(1)).length;
   .opp-games { font-variant-numeric: tabular-nums; color: var(--text-secondary); }
   .opp-track { grid-column: 1 / -1; }
   .opp-bar { display: block; height: 8px; border-radius: 0 4px 4px 0; background: var(--kscw-blue); }
-  :global(:root:not(.light)) .opp-bar { background: var(--kscw-blue-light); }
+  :root:not(.light) .opp-bar { background: var(--kscw-blue-light); }
 
   .season-table { font-variant-numeric: tabular-nums; }
   .season-table .num { text-align: right; }
-  @media (max-width: 480px) { .season-table :is(th, td) { padding-inline: .25rem; white-space: normal; letter-spacing: 0; } }
+  .season-toggle { display: inline-flex; align-items: center; gap: .3rem; white-space: nowrap; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: var(--text-sm); font-weight: 600; letter-spacing: 0; color: var(--text-primary); cursor: pointer; }
+  .season-toggle::before { content: ''; width: .4rem; height: .4rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform 150ms ease-out; }
+  .season-toggle[aria-expanded='true']::before { transform: rotate(45deg); }
+  .season-toggle:focus-visible { outline: 2px solid var(--kscw-blue); outline-offset: 2px; }
+  .games { list-style: none; margin: 0; padding: 0; }
+  .games li { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr) auto; gap: .25rem var(--space-md); padding: .5rem 0; border-bottom: 1px solid var(--hairline); font-size: var(--text-sm); }
+  .games li:last-child { border-bottom: 0; }
+  .g-date, .g-league, .g-outcome { color: var(--text-secondary); }
+  .g-league, .g-outcome { display: block; font-size: .75rem; }
+  .g-score { text-align: right; font-weight: 600; }
+  .g-outcome { font-weight: 400; }
+  @media (max-width: 640px) {
+    .season-table .youth { display: none; }
+    .games li { grid-template-columns: minmax(0, 1fr) auto; }
+    .g-date { grid-column: 1 / -1; font-size: .75rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .season-toggle::before { transition: none; } }
+  @media (max-width: 480px) { .season-table :is(th, td) { padding-inline: .2rem; white-space: normal; letter-spacing: 0; } .season-table > thead th { font-size: .625rem; } .season-table > tbody > tr > td { font-size: .8125rem; } }
   @media print { .cell.on, .opp-bar { print-color-adjust: exact; } }
 </style>

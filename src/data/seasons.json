@@ -1,188 +1,358 @@
 {
-  "opponents": 88,
-  "games": 3121,
-  "topOpponents": [
-    {
-      "name": "VBC Züri Unterland",
-      "games": 226
-    },
-    {
-      "name": "VBC Rämi",
-      "games": 218
-    },
-    {
-      "name": "VBC Voléro Zürich",
-      "games": 214
-    },
-    {
-      "name": "VBC Einsiedeln",
-      "games": 209
-    },
-    {
-      "name": "Volley Uster",
-      "games": 204
-    },
-    {
-      "name": "VBC Wetzikon",
-      "games": 196
-    },
-    {
-      "name": "Wädivolley",
-      "games": 184
-    },
-    {
-      "name": "Volley Rüschlikon",
-      "games": 137
-    },
-    {
-      "name": "VBC Limmattal",
-      "games": 124
-    },
-    {
-      "name": "S 9",
-      "games": 115
-    }
-  ],
-  "seasons": [
-    {
-      "season": "2007/08",
-      "women": [2, 4],
-      "men": [3, 4],
-      "youth": [18, 21],
-      "games": 146
-    },
-    {
-      "season": "2008/09",
-      "women": [2, 3, 4],
-      "men": [3, 4],
-      "youth": [18, 21],
-      "games": 170
-    },
-    {
-      "season": "2009/10",
-      "women": [1, 2, 4],
-      "men": [2, 4],
-      "youth": [18, 21],
-      "games": 145
-    },
-    {
-      "season": "2010/11",
-      "women": [2, 3, 4],
-      "men": [2, 4],
-      "youth": [16, 18, 22],
-      "games": 139
-    },
-    {
-      "season": "2011/12",
-      "women": [2, 3, 4],
-      "men": [3, 4],
-      "youth": [17, 19, 23],
-      "games": 140
-    },
-    {
-      "season": "2012/13",
-      "women": [1, 2, 4, 5],
-      "men": [3],
-      "youth": [19, 23],
-      "games": 144
-    },
-    {
-      "season": "2013/14",
-      "women": [1, 3, 4, 5],
-      "men": [3, 4],
-      "youth": [17, 19, 23],
-      "games": 132
-    },
-    {
-      "season": "2014/15",
-      "women": [1, 2, 4, 5],
-      "men": [3],
-      "youth": [17, 19, 23],
-      "games": 151
-    },
-    {
-      "season": "2015/16",
-      "women": [2, 3, 4, 5],
-      "men": [3, 4],
-      "youth": [17, 19, 23],
-      "games": 139
-    },
-    {
-      "season": "2016/17",
-      "women": [2, 3, 5],
-      "men": [3, 4],
-      "youth": [17, 19, 23],
-      "games": 156
-    },
-    {
-      "season": "2017/18",
-      "women": [2, 3, 4, 5],
-      "men": [3],
-      "youth": [17, 19, 23],
-      "games": 197
-    },
-    {
-      "season": "2018/19",
-      "women": [2, 3, 4, 5],
-      "men": [3],
-      "youth": [23],
-      "games": 124
-    },
-    {
-      "season": "2019/20",
-      "women": [1, 3, 4, 5],
-      "men": [3, 4],
-      "youth": [19, 20, 23],
-      "games": 137
-    },
-    {
-      "season": "2020/21",
-      "women": [1, 3, 5],
-      "men": [2, 4],
-      "youth": [23],
-      "games": 117
-    },
-    {
-      "season": "2021/22",
-      "women": [1, 3, 5],
-      "men": [2, 3, 4],
-      "youth": [19, 20, 23],
-      "games": 172
-    },
-    {
-      "season": "2022/23",
-      "women": [1, 2, 4, 5],
-      "men": [2, 3, 4],
-      "youth": [19, 23],
-      "games": 171
-    },
-    {
-      "season": "2023/24",
-      "women": [2, 4, 5],
-      "men": [2, 3, 4],
-      "youth": [19, 20, 23],
-      "games": 171
-    },
-    {
-      "season": "2024/25",
-      "women": [2, 3, 4, 5],
-      "men": [3, 4],
-      "youth": [20, 23],
-      "games": 192
-    },
-    {
-      "season": "2025/26",
-      "women": [3, 5],
-      "men": [2, 3, 4],
-      "youth": [23],
-      "games": 199
-    },
-    {
-      "season": "2026/27",
-      "women": [2, 3, 5],
-      "men": [2, 4],
-      "youth": [20, 23],
-      "games": 179
-    }
-  ]
+ "seasons": [
+  {
+   "season": "2007/08",
+   "women": [2, 4],
+   "men": [3, 4],
+   "youth": [18, 21],
+   "played": 141,
+   "won": 92,
+   "lost": 47
+  },
+  {
+   "season": "2008/09",
+   "women": [2, 3, 4],
+   "men": [3, 4],
+   "youth": [18, 21],
+   "played": 167,
+   "won": 89,
+   "lost": 76
+  },
+  {
+   "season": "2009/10",
+   "women": [1, 2, 4],
+   "men": [2, 4],
+   "youth": [18, 21],
+   "played": 144,
+   "won": 53,
+   "lost": 91
+  },
+  {
+   "season": "2010/11",
+   "women": [2, 3, 4],
+   "men": [2, 4],
+   "youth": [16, 18, 22],
+   "played": 139,
+   "won": 68,
+   "lost": 71
+  },
+  {
+   "season": "2011/12",
+   "women": [2, 3, 4],
+   "men": [3, 4],
+   "youth": [17, 19, 23],
+   "played": 140,
+   "won": 78,
+   "lost": 62
+  },
+  {
+   "season": "2012/13",
+   "women": [1, 2, 4, 5],
+   "men": [3],
+   "youth": [19, 23],
+   "played": 143,
+   "won": 71,
+   "lost": 72
+  },
+  {
+   "season": "2013/14",
+   "women": [1, 3, 4, 5],
+   "men": [3, 4],
+   "youth": [17, 19, 23],
+   "played": 131,
+   "won": 70,
+   "lost": 61
+  },
+  {
+   "season": "2014/15",
+   "women": [1, 2, 4, 5],
+   "men": [3],
+   "youth": [17, 19, 23],
+   "played": 151,
+   "won": 45,
+   "lost": 106
+  },
+  {
+   "season": "2015/16",
+   "women": [2, 3, 4, 5],
+   "men": [3, 4],
+   "youth": [17, 19, 23],
+   "played": 138,
+   "won": 52,
+   "lost": 86
+  },
+  {
+   "season": "2016/17",
+   "women": [2, 3, 5],
+   "men": [3, 4],
+   "youth": [17, 19, 23],
+   "played": 156,
+   "won": 103,
+   "lost": 51
+  },
+  {
+   "season": "2017/18",
+   "women": [2, 3, 4, 5],
+   "men": [3],
+   "youth": [17, 19, 23],
+   "played": 189,
+   "won": 99,
+   "lost": 89
+  },
+  {
+   "season": "2018/19",
+   "women": [2, 3, 4, 5],
+   "men": [3],
+   "youth": [23],
+   "played": 124,
+   "won": 71,
+   "lost": 51
+  },
+  {
+   "season": "2019/20",
+   "women": [1, 3, 4, 5],
+   "men": [3, 4],
+   "youth": [19, 20, 23],
+   "played": 125,
+   "won": 70,
+   "lost": 55
+  },
+  {
+   "season": "2020/21",
+   "women": [1, 3, 5],
+   "men": [2, 4],
+   "youth": [23],
+   "played": 2,
+   "won": 1,
+   "lost": 1
+  },
+  {
+   "season": "2021/22",
+   "women": [1, 3, 5],
+   "men": [2, 3, 4],
+   "youth": [19, 20, 23],
+   "played": 167,
+   "won": 76,
+   "lost": 89
+  },
+  {
+   "season": "2022/23",
+   "women": [1, 2, 4, 5],
+   "men": [2, 3, 4],
+   "youth": [19, 23],
+   "played": 166,
+   "won": 67,
+   "lost": 98
+  },
+  {
+   "season": "2023/24",
+   "women": [2, 4, 5],
+   "men": [2, 3, 4],
+   "youth": [19, 20, 23],
+   "played": 145,
+   "won": 49,
+   "lost": 94
+  },
+  {
+   "season": "2024/25",
+   "women": [2, 3, 4, 5],
+   "men": [3, 4],
+   "youth": [20, 23],
+   "played": 186,
+   "won": 93,
+   "lost": 93
+  },
+  {
+   "season": "2025/26",
+   "women": [3, 5],
+   "men": [2, 3, 4],
+   "youth": [23],
+   "played": 189,
+   "won": 93,
+   "lost": 96
+  }
+ ],
+ "opponents": {
+  "VBC Züri Unterland": 203,
+  "VBC Rämi": 197,
+  "VBC Voléro Zürich": 191,
+  "VBC Einsiedeln": 180,
+  "Volley Uster": 178,
+  "Wädivolley": 164,
+  "VBC Wetzikon": 161,
+  "Volley Rüschlikon": 127,
+  "VBC Limmattal": 115,
+  "Volley S9": 104,
+  "VBC Spada Academica": 91,
+  "Volewa Wald": 78,
+  "VBC Embrach": 71,
+  "Volley Oerlikon": 69,
+  "Volley Obfelden": 68,
+  "VC Tornado Adliswil": 65,
+  "OTA VOLLEY": 65,
+  "VBC Furttal": 58,
+  "E.f.i. Volley": 47,
+  "VBC Uetikon": 41,
+  "VBC Freies Gymnasium ZH": 35,
+  "VBC Innova": 32,
+  "Schulsportgruppe SVRZ": 26,
+  "Volera Glattfelden": 20,
+  "Volley Grüningen": 20,
+  "VBC Zürich Volleya": 18,
+  "Turnverein Horgen": 18,
+  "Volley Dübi": 18,
+  "VBC Stäfa": 17,
+  "NIPPON": 14,
+  "Rainbow Sport Zürich": 13,
+  "VBC Swissair": 12,
+  "VBC Swiss": 12,
+  "VBC Kanti Baden": 11,
+  "DR Dübendorf": 10,
+  "TSV Jona Volleyball": 9,
+  "STV St.Gallen Volleyball": 8,
+  "Volley Toggenburg": 8,
+  "Pallavolo Kreuzlingen": 8,
+  "VBC Andwil-Arnegg": 8,
+  "Volley Aadorf": 8,
+  "Volleyball-Club Volketswil": 8,
+  "VBC March": 8,
+  "VBC Engstringen": 6,
+  "": 6,
+  "Gay-Sport Zürich": 6,
+  "VBC Antares-Uitikon": 5,
+  "VBC Smetana": 4,
+  "Appenzeller Bären": 4,
+  "Rätia Volley": 4,
+  "Dynamo SeeWy": 4,
+  "Volley Lugano": 4,
+  "Sm`Aesch Pfeffingen": 4,
+  "KTV Riehen": 4,
+  "VB Therwil": 4,
+  "SAG Gordola": 4,
+  "Volleyball Academy": 4,
+  "Volero Zürich": 3,
+  "TV Lunkhofen": 3,
+  "VBC Greyheads Wetzikon": 3,
+  "NNV BTV Aarau Volleyball": 3,
+  "VBC Hydra Zürich": 2,
+  "SVKT Dietikon": 2,
+  "VC Kanti Schaffhausen": 2,
+  "VBC Niederlenz": 2,
+  "VBC Chur": 2,
+  "Schaffhausen KJS": 2,
+  "VBC Laufen": 2,
+  "Volley Region Entlebuch": 2,
+  "Volley Höngg": 2,
+  "Volley Biasca": 2,
+  "Volley Möhlin": 2,
+  "Volley Schönenwerd": 2,
+  "VTZ Luzern-Innerschweiz": 2,
+  "NNV Volleyball Academy Zürich": 2,
+  "VBC Wittenbach": 2,
+  "VBC Seuzach": 2,
+  "KTV Altstetten": 2,
+  "VolleyTalents Rapperswil-Jona": 2,
+  "Schulsport Uster": 1,
+  "Stadtturnverein Wil": 1,
+  "VC Smash Winterthur": 1,
+  "SV Volley Wyna": 1
+ },
+ "aliases": {
+  "obfelden volley": "Volley Obfelden",
+  "vbc volero zuerich": "VBC Voléro Zürich",
+  "vc tornado, rückzug": "VC Tornado Adliswil",
+  "vbc züri unterland u-21 f3, rückzug!": "VBC Züri Unterland",
+  "vbc volewa wald ak": "Volewa Wald",
+  "vbc kanti limmattal": "VBC Limmattal",
+  "volley e.f.i.": "E.f.i. Volley",
+  "vbc oerlikon d3 (rückzug auf saison 19/20": "Volley Oerlikon",
+  "vbc smetana rückzug!": "VBC Smetana",
+  "volley e.f.i.2": "E.f.i. Volley",
+  "vbc wetzikon hja2": "VBC Wetzikon",
+  "vbc furttal mixed": "VBC Furttal",
+  "vbc freies gymnasium": "VBC Freies Gymnasium ZH",
+  "vbc hydra": "VBC Hydra Zürich",
+  "vbc zuerich volleya": "VBC Zürich Volleya",
+  "vbc ubs": "",
+  "vc tornado": "VC Tornado Adliswil",
+  "vbc züri unterland u-21 f4": "VBC Züri Unterland",
+  "duebendorf": "Volley Dübi",
+  "volero zürich": "VBC Voléro Zürich",
+  "wädivolley h1 rückzug!": "Wädivolley",
+  "volo hirzel": "Turnverein Horgen",
+  "ks hohe promenade": "Schulsportgruppe SVRZ",
+  "vbc antares-uitikon (rückzug vorgemerkt)": "VBC Antares-Uitikon",
+  "vbc züri unterland u-23": "VBC Züri Unterland",
+  "vbc züri unterland u23 f1": "VBC Züri Unterland",
+  "vbc limmattal ks": "VBC Limmattal",
+  "wädivolley rückzug!!!": "Wädivolley",
+  "vbc march (ersatz für einsiedeln)": "VBC Einsiedeln",
+  "volley e.f.i.1": "E.f.i. Volley",
+  "volley e.f.i. h1 rückug!": "E.f.i. Volley",
+  "stv st. gallen": "STV St.Gallen Volleyball",
+  "raiffeisen volley toggenburg": "Volley Toggenburg",
+  "vbc volewa wald": "Volewa Wald",
+  "vbc volewa wald -": "Volewa Wald",
+  "vbc züri unterland u23 f2 rückzug": "VBC Züri Unterland",
+  "vbc kanti limmattal / rückzug januar 2011": "VBC Limmattal",
+  "volero züri unterland": "VBC Züri Unterland",
+  "e.f.i. volley du19-3": "E.f.i. Volley",
+  "vbc voléro zürich 1 rückzug per 29.1.": "VBC Voléro Zürich",
+  "volley e.f.i. d1 rückzug!": "E.f.i. Volley",
+  "vbc volero zürich": "VBC Voléro Zürich",
+  "volley hoch2": "Turnverein Horgen",
+  "vbc furttal (rückzug)": "VBC Furttal",
+  "vbc züri unterland f1": "VBC Züri Unterland",
+  "tv uster 2 volleyball": "Volley Uster",
+  "vbc embrach h1 rückzug per 29.1.2022": "VBC Embrach",
+  "vbc aadorf": "Volley Aadorf",
+  "zuzu pearl": "VBC Züri Unterland",
+  "vbc volketswil": "Volleyball-Club Volketswil",
+  "gay-sport/smetana rückzug!": "Gay-Sport Zürich",
+  "rickenbach 1 ar": "Schulsportgruppe SVRZ",
+  "kjs schaffhausen": "Schaffhausen KJS",
+  "rickenbach u19": "Schulsportgruppe SVRZ",
+  "volo hirzel mixed": "Turnverein Horgen",
+  "dübendorf": "Volley Dübi",
+  "rickenbach": "Schulsportgruppe SVRZ",
+  "wädivolley beta": "Wädivolley",
+  "tsv jona": "Schulsportgruppe SVRZ",
+  "vbc embrach rückzug": "VBC Embrach",
+  "vbc wetzikon dja3 rückzug": "VBC Wetzikon",
+  "vbc uetikon ak": "VBC Uetikon",
+  "biogas volley näfels ar u17": "Schulsportgruppe SVRZ",
+  "reg. leistungszentrum, lzvz": "Schulsportgruppe SVRZ",
+  "volley grüningen ak": "Volley Grüningen",
+  "biogas volley näfels ar": "Schulsportgruppe SVRZ",
+  "volley höngg d5.l": "Volley Höngg",
+  "vbc züri unterland u20 nur sm": "VBC Züri Unterland",
+  "vbc antares ak": "VBC Antares-Uitikon",
+  "volley talentzentrum luzern-innerschweiz": "VTZ Luzern-Innerschweiz",
+  "volley uster (rückzug für rückrunde 2023)": "Schulsport Uster",
+  "vbc march ku23": "VBC March",
+  "rüschlikon": "Volley Rüschlikon",
+  "vbc spada academica, ausser konkurrenz": "VBC Spada Academica",
+  "einsiedeln": "VBC Einsiedeln",
+  "pläuschler einsiedeln": "VBC Einsiedeln",
+  "rtg zürich-rapperswil-jona svrz": "TSV Jona Volleyball",
+  "rämi, nur sm": "VBC Rämi",
+  "vbc voléro, nur sm": "VBC Voléro Zürich",
+  "züri unterland, nur sm": "VBC Züri Unterland",
+  "vbc züri unterland d6 neu": "VBC Züri Unterland",
+  "vbc züri unterland neu h4 (23-24: h3)": "VBC Züri Unterland",
+  "vbc voléro zürich legends (h3)": "VBC Voléro Zürich",
+  "vbc march ku20 svrz": "VBC March",
+  "volleyball academy, nur sm": "Volleyball Academy",
+  "vbc voléro zürich, nur sm": "VBC Voléro Zürich",
+  "volley uster a2": "Volley Uster",
+  "volley s9 rückzug per 24.01.25": "Volley S9",
+  "rtg volley talents rapperswil jona": "VolleyTalents Rapperswil-Jona",
+  "volley uster a1": "Volley Uster",
+  "vbc furttal rückzug per 9.1.26": "VBC Furttal",
+  "volley uster dja2": "Volley Uster",
+  "volley obfelden frauen": "Volley Obfelden",
+  "volley obfelden herren": "Volley Obfelden",
+  "volley uster hja": "Volley Uster",
+  "volleyfriends zürich": "Volleyfriends Zurich"
+ }
 }

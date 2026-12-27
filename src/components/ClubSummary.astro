@@ -32,9 +32,11 @@ const [vb, bb] = await Promise.all([load('volleyball'), load('basketball')])
 
 <style is:global>
   /* Global: the rows come from src/lib/seasons.ts, which scoped styles cannot reach. */
-  .club-summary { width: 100%; max-width: 36rem; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .club-summary { width: 100%; max-width: 36rem; table-layout: fixed; border-collapse: collapse; font-variant-numeric: tabular-nums; }
   .club-summary caption { padding-bottom: var(--space-sm); text-align: left; font-weight: 600; color: var(--text-primary); }
   .club-summary :is(th, td) { padding: .625rem .5rem; border-bottom: 1px solid var(--hairline); background: none; text-align: right; text-transform: none; letter-spacing: 0; white-space: normal; }
+  .club-summary thead td { width: 41%; }
+  .club-summary :is(th, td):not(:first-child) { padding-inline: .25rem; }
   .club-summary thead th { font-size: var(--text-sm); font-weight: 600; color: var(--text-primary); }
   .club-summary tbody th { padding-left: 0; text-align: left; font-size: var(--text-sm); font-weight: 400; color: var(--text-secondary); }
   .club-summary tbody .part th { padding-top: var(--space-lg); font-weight: 600; color: var(--text-primary); }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { readdirSync, readFileSync } from 'node:fs'
 import data from '../../src/data/seasons.json'
-import { applyFilter, clubOf, renderGames, renderSummary, tally, teamCount, toRow, withLive, type GameRow, type LiveGame } from '../../src/lib/seasons'
+import { applyFilter, clubOf, renderGames, renderSummary, scoring, seasonSpans, tally, teamCount, toRow, withLive, type GameRow, type LiveGame } from '../../src/lib/seasons'
 
 const fixed = data.volleyball
 const games = (sport: string, season: string): GameRow[] =>
@@ -18,6 +18,24 @@ describe('seasons', () => {
       .toEqual({ season: s.season, teams: s.teams, played: s.played, won: s.won, lost: s.lost })
   })
 
+  it.each(['volleyball', 'basketball'] as const)('sets and points of every past %s season match its games', (sport) => {
+    for (const s of data[sport].seasons) {
+      const found = scoring(sport, games(sport, s.season).map((row) => ({ row })))
+      // The files hold no set scores, so volleyball points can only be checked against the sets.
+      if (sport === 'basketball') expect({ season: s.season, ...found }).toEqual({ season: s.season, sets: s.sets, points: s.points })
+      else {
+        expect([s.season, found.sets]).toEqual([s.season, s.sets])
+        const perSet = (s.points[0] + s.points[1]) / (s.sets[0] + s.sets[1])
+        expect(perSet).toBeGreaterThan(35)
+        expect(perSet).toBeLessThan(50)
+      }
+    }
+  })
+
+  it('writes seasons as spans', () => {
+    expect(seasonSpans(['2012/13', '2013/14', '2014/15', '2019/20', '2024/25'])).toBe('2012–15, 2019/20, 2024/25')
+  })
+
   it('both sports start with the same season, and the summary compares them', () => {
     expect([data.volleyball, data.basketball].map((d) => d.seasons[0].season)).toEqual(['2010/11', '2010/11'])
     const text = JSON.stringify(renderSummary(withLive('volleyball', []), withLive('basketball', []), (k) => k))
@@ -27,7 +45,7 @@ describe('seasons', () => {
 
   it('averages per team leave out the running and the abandoned season', () => {
     const season = (name: string, teams: number, played: number, won: number) =>
-      ({ season: name, women: [1], men: [], youth: [], teams, played, won, lost: played - won })
+      ({ season: name, women: [1], men: [], youth: [], teams, played, won, lost: played - won, sets: [3, 1], points: [90, 80] })
     const d = { sport: 'volleyball' as const, highest: { level: 1, group: 'w' as const, team: 'D1' }, opponents: {}, games: {}, seasons: [season('2019/20', 10, 150, 60), season('2020/21', 10, 2, 1), season('2030/31', 10, 50, 40)] }
     const cells = (now: string) => renderSummary(d, d, (k) => k, new Date(now)).map((r) => (r.children[1] as { children: string[] })?.children[0])
     expect(cells('2030-12-27').slice(-6)).toEqual([undefined, '50%', undefined, '15.0', '6.0', '9.0'])
@@ -45,6 +63,7 @@ describe('seasons', () => {
     ])
     expect(d.seasons).toHaveLength(fixed.seasons.length + 1)
     expect(d.seasons.at(-1)).toMatchObject({ season: '2030/31', played: 3, won: 1, lost: 1, men: [] })
+    expect(d.seasons.at(-1)).toMatchObject({ sets: [4, 4], points: [50, 40] }) // 3:1 and 1:3, one stored set each
     expect(d.opponents['Volley S9']).toBe((fixed.opponents as Record<string, number>)['Volley S9'] + 2)
   })
 

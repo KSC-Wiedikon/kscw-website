@@ -20,6 +20,9 @@ export interface Season {
   played: number
   won: number
   lost: number
+  /** Ours and theirs. No sets in basketball. */
+  sets: number[]
+  points: number[]
 }
 
 export interface LiveGame {
@@ -121,6 +124,29 @@ export function tally(rows: GameRow[]) {
   }
 }
 
+/** Up to this total a basketball result is a mini game, scored in periods won, not in points. */
+const MAX_PERIODS = 24
+
+/** Sets and points, ours and theirs. Forfeits and games between our own teams do not count. */
+export function scoring(sport: Sport, games: { row: GameRow; sets?: LiveGame['sets_json'] }[]) {
+  const sets = [0, 0]
+  const points = [0, 0]
+  for (const { row, sets: played } of games) {
+    if (row[8] || row[7] === 3) continue
+    const add = (to: number[], home: number, away: number) => {
+      to[0] += row[7] === 1 ? home : away
+      to[1] += row[7] === 1 ? away : home
+    }
+    if (sport === 'basketball') {
+      if (row[5] + row[6] > MAX_PERIODS) add(points, row[5], row[6])
+    } else {
+      add(sets, row[5], row[6])
+      for (const x of played ?? []) add(points, x.home, x.away)
+    }
+  }
+  return { sets, points }
+}
+
 /** Our teams of a season: a name in an age class, with at least 4 games (a cup entry is no team). */
 export function teamCount(rows: GameRow[]): number {
   const games = new Map<string, number>()
@@ -147,7 +173,11 @@ export function withLive(sport: Sport, live: LiveGame[]): SeasonsData {
     })
     const leagues = (group: Group) => LEAGUES[sport].filter((l) =>
       all.filter((x) => x.group === group && levelOf(x.league) === l).length >= MIN_LEAGUE_GAMES)
-    const rows = all.map((x) => toRow(sport, x.g)).filter((r) => r !== null)
+    const finished = all.flatMap((x) => {
+      const row = toRow(sport, x.g)
+      return row ? [{ row, sets: x.g.sets_json }] : []
+    })
+    const rows = finished.map((x) => x.row)
     for (const r of rows) {
       if (r[8] || r[7] === 3) continue
       const club = clubOf(sport, r[7] === 1 ? r[4] : r[3])
@@ -161,6 +191,7 @@ export function withLive(sport: Sport, live: LiveGame[]): SeasonsData {
       youth: [...new Set(all.map((x) => /U ?-?(\d\d)/.exec(x.league)?.[1]).filter(Boolean).map(Number))].sort((a, b) => a - b),
       teams: teamCount(rows),
       ...tally(rows),
+      ...scoring(sport, finished),
     })
   }
   return { sport, highest: fixed.highest as Highest, seasons, opponents, games }
@@ -195,6 +226,17 @@ const ABANDONED = '2020/21'
 const isWhole = (s: Season, now: Date) =>
   s.season !== ABANDONED && now >= new Date(Number(s.season.slice(0, 4)) + 1, 6, 1)
 
+/** ['2012/13', '2013/14', '2019/20'] → '2012–14, 2019/20' */
+export function seasonSpans(seasons: string[]): string {
+  const spans: number[][] = []
+  for (const y of seasons.map((s) => Number(s.slice(0, 4)))) {
+    if (spans.at(-1)?.[1] === y - 1) spans.at(-1)![1] = y
+    else spans.push([y, y])
+  }
+  const end = (y: number) => String(y + 1).slice(2)
+  return spans.map(([a, b]) => `${a}${a === b ? '/' : '–'}${end(b)}`).join(', ')
+}
+
 /** Both sports side by side: the body of the table in ClubSummary.astro. */
 export function renderSummary(volleyball: SeasonsData, basketball: SeasonsData, tr: Translate, now = new Date()): El[] {
   const both = [volleyball, basketball]
@@ -206,6 +248,9 @@ export function renderSummary(volleyball: SeasonsData, basketball: SeasonsData, 
     return (sum(whole, k) / sum(whole, 'teams')).toFixed(1)
   }
   type Row = [string, (d: SeasonsData) => string]
+  const ours = (k: 'sets' | 'points', i: number) => (d: SeasonsData) => num(d.seasons.reduce((n, s) => n + s[k][i], 0)).replace(/^0$/, '–')
+  const bestSeasons = ({ seasons, highest }: SeasonsData) =>
+    seasonSpans(seasons.filter((s) => s[highest.group === 'w' ? 'women' : 'men'].includes(highest.level)).map((s) => s.season))
   const row = ([key, value]: Row) => h('tr', {}, label(tr, key, 'th', { scope: 'row' }), ...both.map((d) => h('td', {}, value(d))))
   return [
     ...([
@@ -215,9 +260,17 @@ export function renderSummary(volleyball: SeasonsData, basketball: SeasonsData, 
       ['seasonsLosses', total('lost')],
       ['seasonsStatOpponents', (d) => String(Object.keys(d.opponents).length)],
     ] as Row[]).map(row),
-    h('tr', {}, label(tr, 'seasonsStatBest', 'th', { scope: 'row' }), ...both.map(({ highest: { level, group, team } }) =>
-      h('td', {}, level ? `${level}. Liga` : 'NL1',
-        h('span', { class: 'who' }, label(tr, group === 'w' ? 'seasonsWomen' : 'seasonsMen'), team && ` ${team}`)))),
+    h('tr', {}, label(tr, 'seasonsStatBest', 'th', { scope: 'row' }), ...both.map((d) =>
+      h('td', {}, d.highest.level ? `${d.highest.level}. Liga` : 'NL1',
+        h('span', { class: 'who' }, label(tr, d.highest.group === 'w' ? 'seasonsWomen' : 'seasonsMen'), ` ${d.highest.team}`),
+        h('span', { class: 'who' }, bestSeasons(d))))),
+    h('tr', { class: 'part' }, label(tr, 'seasonsScoring', 'th', { scope: 'colgroup', colspan: '3' })),
+    ...([
+      ['seasonsSetsWon', ours('sets', 0)],
+      ['seasonsSetsLost', ours('sets', 1)],
+      ['seasonsPointsWon', ours('points', 0)],
+      ['seasonsPointsLost', ours('points', 1)],
+    ] as Row[]).map(row),
     h('tr', { class: 'part' }, label(tr, 'seasonsPerGame', 'th', { scope: 'colgroup', colspan: '3' })),
     row(['seasonsWinRate', (d) => `${Math.round((sum(d.seasons, 'won') / (sum(d.seasons, 'won') + sum(d.seasons, 'lost'))) * 100)}%`]),
     h('tr', { class: 'part' }, label(tr, 'seasonsPerTeam', 'th', { scope: 'colgroup', colspan: '3' })),

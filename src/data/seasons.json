@@ -1,6 +1,10 @@
 {
  "volleyball": {
-  "highest": {"level": 1, "group": "w", "team": "D1"},
+  "highest": {
+   "level": 1,
+   "group": "w",
+   "team": "D1"
+  },
   "seasons": [
    {
     "season": "2010/11",
@@ -10,7 +14,9 @@
     "played": 139,
     "won": 68,
     "lost": 71,
-    "teams": 10
+    "teams": 10,
+    "sets": [235, 248],
+    "points": [10241, 10328]
    },
    {
     "season": "2011/12",
@@ -20,7 +26,9 @@
     "played": 140,
     "won": 78,
     "lost": 62,
-    "teams": 10
+    "teams": 10,
+    "sets": [264, 226],
+    "points": [10516, 10442]
    },
    {
     "season": "2012/13",
@@ -30,7 +38,9 @@
     "played": 143,
     "won": 71,
     "lost": 72,
-    "teams": 10
+    "teams": 10,
+    "sets": [237, 267],
+    "points": [10402, 10771]
    },
    {
     "season": "2013/14",
@@ -40,7 +50,9 @@
     "played": 131,
     "won": 70,
     "lost": 61,
-    "teams": 10
+    "teams": 10,
+    "sets": [225, 210],
+    "points": [9091, 9111]
    },
    {
     "season": "2014/15",
@@ -50,7 +62,9 @@
     "played": 151,
     "won": 45,
     "lost": 106,
-    "teams": 10
+    "teams": 10,
+    "sets": [179, 313],
+    "points": [9883, 11025]
    },
    {
     "season": "2015/16",
@@ -60,7 +74,9 @@
     "played": 138,
     "won": 52,
     "lost": 86,
-    "teams": 10
+    "teams": 10,
+    "sets": [207, 276],
+    "points": [9839, 10420]
    },
    {
     "season": "2016/17",
@@ -70,7 +86,9 @@
     "played": 156,
     "won": 103,
     "lost": 51,
-    "teams": 12
+    "teams": 12,
+    "sets": [342, 205],
+    "points": [12136, 10849]
    },
    {
     "season": "2017/18",
@@ -80,7 +98,9 @@
     "played": 189,
     "won": 99,
     "lost": 89,
-    "teams": 13
+    "teams": 13,
+    "sets": [324, 313],
+    "points": [13469, 13538]
    },
    {
     "season": "2018/19",
@@ -90,7 +110,9 @@
     "played": 124,
     "won": 71,
     "lost": 51,
-    "teams": 9
+    "teams": 9,
+    "sets": [251, 194],
+    "points": [9735, 9181]
    },
    {
     "season": "2019/20",
@@ -100,7 +122,9 @@
     "played": 125,
     "won": 70,
     "lost": 55,
-    "teams": 10
+    "teams": 10,
+    "sets": [241, 196],
+    "points": [9456, 9049]
    },
    {
     "season": "2020/21",
@@ -110,7 +134,9 @@
     "played": 2,
     "won": 1,
     "lost": 1,
-    "teams": 0
+    "teams": 0,
+    "sets": [3, 3],
+    "points": [125, 118]
    },
    {
     "season": "2021/22",
@@ -120,7 +146,9 @@
     "played": 167,
     "won": 76,
     "lost": 89,
-    "teams": 12
+    "teams": 12,
+    "sets": [274, 301],
+    "points": [12132, 12108]
    },
    {
     "season": "2022/23",
@@ -130,7 +158,9 @@
     "played": 166,
     "won": 67,
     "lost": 98,
-    "teams": 10
+    "teams": 10,
+    "sets": [267, 337],
+    "points": [12831, 13263]
    },
    {
     "season": "2023/24",
@@ -140,7 +170,9 @@
     "played": 145,
     "won": 49,
     "lost": 94,
-    "teams": 12
+    "teams": 12,
+    "sets": [208, 313],
+    "points": [10588, 11612]
    },
    {
     "season": "2024/25",
@@ -150,7 +182,9 @@
     "played": 186,
     "won": 93,
     "lost": 93,
-    "teams": 11
+    "teams": 11,
+    "sets": [340, 328],
+    "points": [14307, 14113]
    },
    {
     "season": "2025/26",
@@ -160,7 +194,9 @@
     "played": 189,
     "won": 93,
     "lost": 96,
-    "teams": 11
+    "teams": 11,
+    "sets": [338, 355],
+    "points": [14473, 14870]
    }
   ],
   "opponents": {
@@ -343,7 +379,11 @@
   }
  },
  "basketball": {
-  "highest": {"level": 0, "group": "w", "team": "Lions"},
+  "highest": {
+   "level": 0,
+   "group": "w",
+   "team": "Lions"
+  },
   "seasons": [
    {
     "season": "2010/11",
@@ -353,7 +393,9 @@
     "played": 40,
     "won": 10,
     "lost": 30,
-    "teams": 2
+    "teams": 2,
+    "sets": [0, 0],
+    "points": [2251, 2570]
    },
    {
     "season": "2011/12",
@@ -363,7 +405,9 @@
     "played": 51,
     "won": 8,
     "lost": 43,
-    "teams": 4
+    "teams": 4,
+    "sets": [0, 0],
+    "points": [1973, 3742]
    },
    {
     "season": "2012/13",
@@ -373,7 +417,9 @@
     "played": 43,
     "won": 13,
     "lost": 30,
-    "teams": 3
+    "teams": 3,
+    "sets": [0, 0],
+    "points": [1916, 2438]
    },
    {
     "season": "2013/14",
@@ -383,7 +429,9 @@
     "played": 49,
     "won": 28,
     "lost": 21,
-    "teams": 3
+    "teams": 3,
+    "sets": [0, 0],
+    "points": [2508, 2356]
    },
    {
     "season": "2014/15",
@@ -393,7 +441,9 @@
     "played": 49,
     "won": 36,
     "lost": 12,
-    "teams": 4
+    "teams": 4,
+    "sets": [0, 0],
+    "points": [2840, 2161]
    },
    {
     "season": "2015/16",
@@ -403,7 +453,9 @@
     "played": 46,
     "won": 19,
     "lost": 26,
-    "teams": 3
+    "teams": 3,
+    "sets": [0, 0],
+    "points": [2382, 2496]
    },
    {
     "season": "2016/17",
@@ -413,7 +465,9 @@
     "played": 45,
     "won": 33,
     "lost": 12,
-    "teams": 3
+    "teams": 3,
+    "sets": [0, 0],
+    "points": [2897, 2292]
    },
    {
     "season": "2017/18",
@@ -423,7 +477,9 @@
     "played": 79,
     "won": 46,
     "lost": 31,
-    "teams": 5
+    "teams": 5,
+    "sets": [0, 0],
+    "points": [4561, 4122]
    },
    {
     "season": "2018/19",
@@ -433,7 +489,9 @@
     "played": 99,
     "won": 52,
     "lost": 45,
-    "teams": 8
+    "teams": 8,
+    "sets": [0, 0],
+    "points": [4270, 3720]
    },
    {
     "season": "2019/20",
@@ -443,7 +501,9 @@
     "played": 106,
     "won": 47,
     "lost": 57,
-    "teams": 9
+    "teams": 9,
+    "sets": [0, 0],
+    "points": [4579, 4900]
    },
    {
     "season": "2020/21",
@@ -453,7 +513,9 @@
     "played": 56,
     "won": 19,
     "lost": 33,
-    "teams": 6
+    "teams": 6,
+    "sets": [0, 0],
+    "points": [1490, 1746]
    },
    {
     "season": "2021/22",
@@ -463,7 +525,9 @@
     "played": 162,
     "won": 70,
     "lost": 82,
-    "teams": 13
+    "teams": 13,
+    "sets": [0, 0],
+    "points": [6358, 6295]
    },
    {
     "season": "2022/23",
@@ -473,7 +537,9 @@
     "played": 182,
     "won": 87,
     "lost": 93,
-    "teams": 12
+    "teams": 12,
+    "sets": [0, 0],
+    "points": [7806, 8104]
    },
    {
     "season": "2023/24",
@@ -483,7 +549,9 @@
     "played": 181,
     "won": 102,
     "lost": 74,
-    "teams": 16
+    "teams": 16,
+    "sets": [0, 0],
+    "points": [9014, 7962]
    },
    {
     "season": "2024/25",
@@ -493,7 +561,9 @@
     "played": 200,
     "won": 95,
     "lost": 102,
-    "teams": 17
+    "teams": 17,
+    "sets": [0, 0],
+    "points": [9525, 9062]
    },
    {
     "season": "2025/26",
@@ -503,7 +573,9 @@
     "played": 213,
     "won": 112,
     "lost": 96,
-    "teams": 15
+    "teams": 15,
+    "sets": [0, 0],
+    "points": [9777, 10254]
    }
   ],
   "opponents": {

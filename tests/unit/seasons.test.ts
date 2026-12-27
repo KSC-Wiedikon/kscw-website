@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { readdirSync, readFileSync } from 'node:fs'
 import data from '../../src/data/seasons.json'
-import { applyFilter, clubOf, renderGames, tally, toRow, withLive, type GameRow, type LiveGame } from '../../src/lib/seasons'
+import { applyFilter, clubOf, renderGames, renderSummary, tally, toRow, withLive, type GameRow, type LiveGame } from '../../src/lib/seasons'
 
 const fixed = data.volleyball
 const games = (sport: string, season: string): GameRow[] =>
@@ -16,6 +16,13 @@ describe('seasons', () => {
     expect(readdirSync(`public/data/seasons/${sport}`)).toHaveLength(data[sport].seasons.length)
     for (const s of data[sport].seasons) expect({ season: s.season, ...tally(games(sport, s.season)) })
       .toEqual({ season: s.season, played: s.played, won: s.won, lost: s.lost })
+  })
+
+  it('both sports start with the same season, and the summary compares them', () => {
+    expect([data.volleyball, data.basketball].map((d) => d.seasons[0].season)).toEqual(['2010/11', '2010/11'])
+    const text = JSON.stringify(renderSummary(withLive('volleyball', []), withLive('basketball', []), (k) => k))
+    expect(text).toContain('"1. Liga"')
+    expect(text).toContain('"NL1"')
   })
 
   it('adds a newer season, counting only played games once', () => {

@@ -47,11 +47,9 @@ test.describe('layout - images', () => {
     test(`images have alt text and load on ${pagePath}`, async ({ page }) => {
       await gotoWithLang(page, pagePath);
 
-      const images = page.locator('img');
-      const count = await images.count();
-
-      for (let i = 0; i < count; i++) {
-        const img = images.nth(i);
+      // One snapshot of the elements: the live lists on the home page replace their images
+      // while this runs, which left a locator waiting for an image that was gone.
+      for (const img of await page.locator('img').elementHandles()) {
         const alt = await img.getAttribute('alt');
         const src = await img.getAttribute('src');
         expect(alt, `Image missing alt: ${src}`).not.toBeNull();
@@ -61,7 +59,12 @@ test.describe('layout - images', () => {
         // Skip external Directus assets (network-dependent, may fail in CI)
         if (src && /directus(-dev)?\.kscw\.ch/.test(src)) continue;
 
-        const loaded = await img.evaluate((el: HTMLImageElement) => el.naturalWidth > 0);
+        // Lazy images load when asked for, so ask and wait instead of looking once.
+        const loaded = await img.evaluate((el) => {
+          const image = el as HTMLImageElement;
+          image.loading = 'eager';
+          return !image.isConnected || image.decode().then(() => image.naturalWidth > 0, () => false);
+        });
         expect(loaded, `Image failed to load: ${src}`).toBe(true);
       }
     });

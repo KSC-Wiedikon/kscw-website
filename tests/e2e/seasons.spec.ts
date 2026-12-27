@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { gotoWithLang } from './helpers';
 
 const game = (id: string, over = {}) => ({

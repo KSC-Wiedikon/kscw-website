@@ -7,6 +7,7 @@ const samplePages: Array<[string, Lang]> = [
   ['/', 'de'],
   ['/', 'en'],
   ['/club/ueber-uns', 'de'],
+  ['/club/saisons', 'de'],
   ['/club/ueber-uns', 'en'],
   ['/volleyball/', 'de'],
   ['/volleyball/', 'en'],

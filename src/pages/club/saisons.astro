@@ -1,0 +1,176 @@
+---
+// 20 volleyball seasons in numbers. src/data/seasons.json is a fixed snapshot of the
+// club's fixture archive (Swiss Volley Game Center): SCHEDULED games, no results. A league
+// counts from 6 games on, so a single play-off does not make the club a member of it.
+import PageLayout from '../../layouts/PageLayout.astro';
+import { t } from '../../lib/i18n';
+import data from '../../data/seasons.json';
+
+const locale = 'de';
+const LEAGUES = [1, 2, 3, 4, 5];
+const { seasons } = data;
+const newestFirst = [...seasons].reverse();
+const max = data.topOpponents[0].games;
+const groups = [
+  { key: 'women', title: 'seasonsWomen' },
+  { key: 'men', title: 'seasonsMen' },
+] as const;
+const ordinals = (leagues: number[]) => leagues.map((l) => `${l}.`).join(' ') || '–';
+const number = (n: number) => String(n).replace(/\B(?=(\d{3})+$)/g, '’');
+const womenFirst = seasons.filter((s) => s.women.includes(1)).length;
+---
+<PageLayout
+  title="20 Saisons Volleyball — KSC Wiedikon"
+  titleKey="clubSaisonsMetaTitle"
+  description={t(locale, 'clubSaisonsMetaDescription')}
+  descriptionKey="clubSaisonsMetaDescription"
+  locale={locale}
+  pageTitle={t(locale, 'seasonsTitle')}
+  pageTitleKey="seasonsTitle"
+  pageSubtitle={t(locale, 'seasonsSubtitle')}
+  pageSubtitleKey="seasonsSubtitle"
+>
+  <section class="stats-section">
+    <div class="container">
+      <div class="stats-grid">
+        <div class="stat-item">
+          <span class="stat-number">{seasons.length}</span>
+          <span class="stat-label" data-i18n="seasonsStatSeasons">{t(locale, 'seasonsStatSeasons')}</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">{number(data.games)}</span>
+          <span class="stat-label" data-i18n="seasonsStatGames">{t(locale, 'seasonsStatGames')}</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">{data.opponents}</span>
+          <span class="stat-label" data-i18n="seasonsStatOpponents">{t(locale, 'seasonsStatOpponents')}</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">{womenFirst}</span>
+          <span class="stat-label" data-i18n="seasonsStatFirst">{t(locale, 'seasonsStatFirst')}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2 class="seasons-h2" data-i18n="seasonsLeagues">{t(locale, 'seasonsLeagues')}</h2>
+      <p class="seasons-lead" data-i18n="seasonsLeaguesText">{t(locale, 'seasonsLeaguesText')}</p>
+      <div class="grids">
+        {groups.map((g) => (
+          <div class="card card-body">
+            <h3 class="grid-title" id={`grid-${g.key}`} data-i18n={g.title}>{t(locale, g.title)}</h3>
+            <table class="league-grid" aria-labelledby={`grid-${g.key}`}>
+              <thead>
+                <tr>
+                  <td></td>
+                  {seasons.map((s, i) => (
+                    <th scope="col"><span class="sr-only">{s.season}</span>{i % 5 === 0 && <span class="year" aria-hidden="true">{s.season.slice(0, 4)}</span>}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {LEAGUES.map((l) => (
+                  <tr>
+                    <th scope="row">{l}. <span data-i18n="seasonsLeague">{t(locale, 'seasonsLeague')}</span></th>
+                    {seasons.map((s) => {
+                      const on = (s[g.key] as number[]).includes(l);
+                      return <td title={on ? `${s.season}: ${l}.` : undefined}><span class:list={['cell', { on }]} aria-hidden="true"></span>{on && <span class="sr-only">✓</span>}</td>;
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container">
+      <h2 class="seasons-h2" data-i18n="seasonsOpponents">{t(locale, 'seasonsOpponents')}</h2>
+      <p class="seasons-lead" data-i18n="seasonsOpponentsText">{t(locale, 'seasonsOpponentsText')}</p>
+      <ol class="card card-body opponents">
+        {data.topOpponents.map((o) => (
+          <li>
+            <span class="opp-name">{o.name}</span>
+            <span class="opp-games">{o.games}</span>
+            <span class="opp-track" aria-hidden="true"><span class="opp-bar" style={`width: ${Math.round((o.games / max) * 100)}%`}></span></span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2 class="seasons-h2" id="all-seasons" data-i18n="seasonsAll">{t(locale, 'seasonsAll')}</h2>
+      <div class="table-wrap">
+        <table class="season-table" aria-labelledby="all-seasons">
+          <thead>
+            <tr>
+              <th scope="col" data-i18n="seasonsColSeason">{t(locale, 'seasonsColSeason')}</th>
+              <th scope="col" data-i18n="seasonsWomen">{t(locale, 'seasonsWomen')}</th>
+              <th scope="col" data-i18n="seasonsMen">{t(locale, 'seasonsMen')}</th>
+              <th scope="col" data-i18n="seasonsColYouth">{t(locale, 'seasonsColYouth')}</th>
+              <th scope="col" class="num" data-i18n="seasonsColGames">{t(locale, 'seasonsColGames')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {newestFirst.map((s) => (
+              <tr>
+                <th scope="row">{s.season}</th>
+                <td>{ordinals(s.women)}</td>
+                <td>{ordinals(s.men)}</td>
+                <td>{s.youth.map((u) => `U${u}`).join(' ')}</td>
+                <td class="num">{s.games}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="seasons-note" data-i18n="seasonsNote">{t(locale, 'seasonsNote')}</p>
+      <p class="seasons-note"><a class="btn btn-outline" href="/club/ueber-uns" data-i18n="seasonsBack">{t(locale, 'seasonsBack')}</a></p>
+    </div>
+  </section>
+
+  <script src="../../islands/scroll-animations.ts"></script>
+</PageLayout>
+
+<style>
+  .stats-section { padding: var(--space-xl) 0 0; }
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: var(--space-lg); }
+  .stat-number, .stat-label { display: block; text-align: left; }
+  .stat-number { font-size: var(--text-3xl); font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+  .stat-label { margin-top: .25rem; font-size: var(--text-sm); font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--text-secondary); }
+  .seasons-h2 { font-size: var(--text-2xl); margin-bottom: var(--space-sm); }
+  .seasons-lead { color: var(--text-secondary); max-width: 60ch; margin-bottom: var(--space-lg); }
+  .seasons-note { color: var(--text-secondary); font-size: var(--text-sm); max-width: 70ch; margin-top: var(--space-md); }
+  .grids { display: grid; gap: var(--space-lg); }
+  .grid-title { margin-bottom: var(--space-sm); }
+
+  .league-grid { width: 100%; table-layout: fixed; border-collapse: collapse; background: none; }
+  .league-grid :is(th, td) { padding: 1px; border: 0; background: none; text-transform: none; letter-spacing: 0; }
+  .league-grid thead td, .league-grid tbody th { width: 4.25rem; }
+  .league-grid tbody th { font-size: .75rem; font-weight: 500; text-align: left; white-space: nowrap; color: var(--text-secondary); }
+  .league-grid thead th { position: relative; height: 1.25rem; }
+  .year { position: absolute; left: 1px; bottom: 2px; font-size: .6875rem; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--text-secondary); }
+  .cell { display: block; height: 1.5rem; border-radius: 3px; background: var(--bg-muted); box-shadow: inset 0 0 0 1px var(--hairline); }
+  .cell.on { background: var(--kscw-blue); box-shadow: none; }
+  :global(:root:not(.light)) .cell.on { background: var(--kscw-blue-light); }
+
+  .opponents { list-style: none; display: grid; gap: var(--space-md); margin: 0; }
+  .opponents li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem var(--space-md); }
+  .opp-name { font-weight: 600; overflow-wrap: break-word; }
+  .opp-games { font-variant-numeric: tabular-nums; color: var(--text-secondary); }
+  .opp-track { grid-column: 1 / -1; }
+  .opp-bar { display: block; height: 8px; border-radius: 0 4px 4px 0; background: var(--kscw-blue); }
+  :global(:root:not(.light)) .opp-bar { background: var(--kscw-blue-light); }
+
+  .season-table { font-variant-numeric: tabular-nums; }
+  .season-table .num { text-align: right; }
+  @media (max-width: 480px) { .season-table :is(th, td) { padding-inline: .25rem; white-space: normal; letter-spacing: 0; } }
+  @media print { .cell.on, .opp-bar { print-color-adjust: exact; } }
+</style>

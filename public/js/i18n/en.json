@@ -1171,7 +1171,7 @@
   "seasonsColSeason": "Season",
   "seasonsColYouth": "Youth",
   "seasonsColGames": "Played",
-  "seasonsNote": "Sources: Swiss Volley Game Center and Basketplan. The current season updates after each result. Forfeits are in the list of games but do not count as played. Draws in mini basketball and games between two of our own teams count as neither a win nor a loss. In mini basketball the result shows periods won. A league counts from six games on. The 2020/21 season was abandoned because of the pandemic.",
+  "seasonsNote": "Sources: Swiss Volley Game Center and Basketplan. The current season updates after each result. Forfeits are in the list of games but do not count as played. Draws in mini basketball and games between two of our own teams count as neither a win nor a loss. In mini basketball the result shows periods won, so these games are not in the points. A league counts from six games on. The averages per team leave out the running season and 2020/21. A team counts from four games on. The 2020/21 season was abandoned because of the pandemic.",
   "seasonsBack": "To the club's history",
   "aboutSeasonsLink": "All seasons and results",
   "seasonsStatWins": "Wins",
@@ -1192,5 +1192,14 @@
   "seasonsFilterSearch": "Search opponent, team or league",
   "aboutHistoryText3": "In seven seasons since 2010 a women's volleyball team played in the 1. Liga, and in 2024/25 the basketball women played in the national NL1.",
   "seasonsSummary": "Since the 2010/11 season",
-  "seasonsStatBest": "Highest league"
+  "seasonsStatBest": "Highest league",
+  "seasonsPerGame": "Per game",
+  "seasonsPerTeam": "Per team and season",
+  "seasonsWinRate": "Win rate",
+  "seasonsScoring": "Sets and points",
+  "seasonsSetsWon": "Sets won",
+  "seasonsSetsLost": "Sets lost",
+  "seasonsPointsWon": "Points won",
+  "seasonsPointsLost": "Points lost",
+  "seasonsOther": "Club derby or draw"
 }

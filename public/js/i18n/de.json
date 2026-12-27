@@ -1171,7 +1171,7 @@
   "seasonsColSeason": "Saison",
   "seasonsColYouth": "Nachwuchs",
   "seasonsColGames": "Gespielt",
-  "seasonsNote": "Quellen: Game Center von Swiss Volley und Basketplan. Die laufende Saison aktualisiert sich nach jedem Resultat. Forfaits stehen in der Spielliste, zählen aber nicht als gespielt. Unentschieden im Mini-Basketball und Spiele zwischen zwei eigenen Teams zählen weder als Sieg noch als Niederlage. Im Mini-Basketball zeigt das Resultat gewonnene Spielabschnitte. Eine Liga zählt ab sechs Spielen. Die Saison 2020/21 wurde wegen der Pandemie abgebrochen.",
+  "seasonsNote": "Quellen: Game Center von Swiss Volley und Basketplan. Die laufende Saison aktualisiert sich nach jedem Resultat. Forfaits stehen in der Spielliste, zählen aber nicht als gespielt. Unentschieden im Mini-Basketball und Spiele zwischen zwei eigenen Teams zählen weder als Sieg noch als Niederlage. Im Mini-Basketball zeigt das Resultat gewonnene Spielabschnitte, darum fehlen diese Spiele bei den Punkten. Eine Liga zählt ab sechs Spielen. Der Schnitt pro Team lässt die laufende Saison und 2020/21 weg. Ein Team zählt ab vier Spielen. Die Saison 2020/21 wurde wegen der Pandemie abgebrochen.",
   "seasonsBack": "Zur Vereinsgeschichte",
   "aboutSeasonsLink": "Alle Saisons und Resultate",
   "seasonsStatWins": "Siege",
@@ -1192,5 +1192,14 @@
   "seasonsFilterSearch": "Gegner, Team oder Liga suchen",
   "aboutHistoryText3": "In sieben Saisons seit 2010 war ein Volleyball-Frauenteam in der 1. Liga dabei, und 2024/25 spielten die Basketball-Frauen in der nationalen NL1.",
   "seasonsSummary": "Seit der Saison 2010/11",
-  "seasonsStatBest": "Höchste Liga"
+  "seasonsStatBest": "Höchste Liga",
+  "seasonsPerGame": "Pro Spiel",
+  "seasonsPerTeam": "Pro Team und Saison",
+  "seasonsWinRate": "Siegquote",
+  "seasonsScoring": "Sätze und Punkte",
+  "seasonsSetsWon": "Sätze gewonnen",
+  "seasonsSetsLost": "Sätze verloren",
+  "seasonsPointsWon": "Punkte gewonnen",
+  "seasonsPointsLost": "Punkte verloren",
+  "seasonsOther": "Vereinsintern oder unentschieden"
 }

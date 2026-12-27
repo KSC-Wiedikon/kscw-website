@@ -2,6 +2,12 @@
 
 All notable changes to the KSC Wiedikon website. This file is the curated, user-facing release record (semver); the same notes appear on the site's feedback page (DE + EN). For commit-level detail see `git log`.
 
+## [1.42.0] — 2026-12-27
+
+### Mehr Vereinsstatistik
+- **Mehr Zahlen im Vergleich**: Die Tabelle zeigt neu Sätze und Punkte, die Siegquote und den Schnitt pro Team und Saison.
+- **Höchste Liga**: Mit Team und Saisons, in denen es dort spielte.
+
 ## [1.41.1] — 2026-12-27
 
 ### Saisons im Vergleich

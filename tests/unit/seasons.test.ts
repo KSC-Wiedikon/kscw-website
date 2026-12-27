@@ -41,6 +41,7 @@ describe('seasons', () => {
     const text = JSON.stringify(renderSummary(withLive('volleyball', []), withLive('basketball', []), (k) => k))
     expect(text).toContain('"1. Liga"')
     expect(text).toContain('"NL1"')
+    expect(text).toMatch(/seasonsOther.*?"td","attrs":\{\},"children":\["10"\].*?\["37"\]/) // 10 derbies; 34 draws + 3 derbies
   })
 
   it('averages per team leave out the running and the abandoned season', () => {

@@ -1200,5 +1200,6 @@
   "seasonsSetsWon": "Sätze gewonnen",
   "seasonsSetsLost": "Sätze verloren",
   "seasonsPointsWon": "Punkte gewonnen",
-  "seasonsPointsLost": "Punkte verloren"
+  "seasonsPointsLost": "Punkte verloren",
+  "seasonsOther": "Vereinsintern oder unentschieden"
 }

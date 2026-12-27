@@ -68,6 +68,21 @@ describe('seasons', () => {
     expect(d.opponents['Volley S9']).toBe((fixed.opponents as Record<string, number>)['Volley S9'] + 2)
   })
 
+  it.each([
+    ['volleyball', 'Männer NLB Qualifikation', { level: -1, group: 'm', team: 'H1' }],
+    ['volleyball', 'Männer 1. Liga Gruppe D', { level: 1, group: 'w', team: 'D1' }], // no higher than before
+    ['basketball', 'NLB Men', { level: -1, group: 'm', team: 'H1' }],
+    ['basketball', 'SB League Women', { level: -2, group: 'w', team: 'H1' }],
+    ['basketball', 'NL1 Men', { level: 0, group: 'w', team: 'Lions' }],
+  ] as const)('%s, %s: the highest league follows the games', (sport, league, highest) => {
+    const six = Array.from({ length: 6 }, (_, i) => game({ game_id: `g_${i}`, league, home_score: 70, away_score: 60, ...(sport === 'volleyball' && { home_score: 3, away_score: 1 }) }))
+    const d = withLive(sport, six)
+    expect(d.highest).toEqual(highest)
+    expect(d.seasons.at(-1)!.women.length + d.seasons.at(-1)!.men.length).toBe(1)
+    // One game is a play-off, not a season in that league.
+    expect(withLive(sport, six.slice(0, 1)).highest).toEqual(data[sport].highest)
+  })
+
   it('finds the club behind a team name', () => {
     expect(['Volley S9 D2', 'Rüschlikon 4', 'VBC Volewa Wald H1', 'VBC Neu D1'].map((n) => clubOf('volleyball', n)))
       .toEqual(['Volley S9', 'Volley Rüschlikon', 'Volewa Wald', 'VBC Neu'])

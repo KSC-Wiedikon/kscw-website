@@ -819,6 +819,10 @@ button.nav-link {
   display: block;
   cursor: zoom-in;
 }
+/* At full height the photo pushed the roster below the fold on a laptop. */
+@media (min-width: 768px) {
+  .team-photo { max-height: min(400px, 30vh); }
+}
 img.roster-avatar {
   object-fit: cover;
   cursor: zoom-in;

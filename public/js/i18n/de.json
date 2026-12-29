@@ -1201,5 +1201,13 @@
   "seasonsSetsLost": "Sätze verloren",
   "seasonsPointsWon": "Punkte gewonnen",
   "seasonsPointsLost": "Punkte verloren",
-  "seasonsOther": "Vereinsintern oder unentschieden"
+  "seasonsOther": "Vereinsintern oder unentschieden",
+  "navOpenPositions": "Offene Positionen",
+  "openPositionsTitle": "Offene Positionen",
+  "openPositionsSubtitle": "Diese Teams suchen zurzeit neue Mitglieder",
+  "openPositionsNone": "Zurzeit hat kein Team freie Plätze gemeldet. Schreib uns trotzdem, wir helfen dir weiter.",
+  "openPositionsRolesTitle": "Im Verein mithelfen",
+  "openPositionsRolesText": "Möchtest du ein Team trainieren, Spiele pfeifen, am Schreibertisch sitzen oder im Vorstand mitarbeiten? Schreib uns, was dich interessiert.",
+  "clubOffenePositionenMetaTitle": "Offene Positionen — KSC Wiedikon",
+  "clubOffenePositionenMetaDescription": "Welche Volleyball- und Basketballteams des KSC Wiedikon neue Mitglieder suchen und wie du im Verein mithelfen kannst."
 }

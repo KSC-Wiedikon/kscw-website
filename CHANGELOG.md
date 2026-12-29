@@ -2,6 +2,12 @@
 
 All notable changes to the KSC Wiedikon website. This file is the curated, user-facing release record (semver); the same notes appear on the site's feedback page (DE + EN). For commit-level detail see `git log`.
 
+## [1.43.0] — 2026-12-29
+
+### Offene Positionen
+- **Neue Seite «Offene Positionen»**: Sie zeigt, welche Teams zurzeit neue Mitglieder suchen und auf welcher Position. Du findest sie im Menü unter «Club».
+- **Teamseiten am Computer**: Das Teamfoto ist kleiner, damit du das Kader ohne Scrollen siehst.
+
 ## [1.42.0] — 2026-12-27
 
 ### Mehr Vereinsstatistik

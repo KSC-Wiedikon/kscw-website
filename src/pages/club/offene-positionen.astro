@@ -1,0 +1,70 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import SectionHeader from '../../components/SectionHeader.astro';
+import TeamCard from '../../components/TeamCard.astro';
+import CTA from '../../components/CTA.astro';
+import { t } from '../../lib/i18n';
+import { getActiveTeams } from '../../lib/fetch/teams';
+import { getTeamDetail } from '../../lib/fetch/teamDetail';
+import { recruitingKeys } from '../../lib/positions';
+
+const locale = 'de';
+
+// `Team.openForPlayers` is true when the flag is unknown, so the team detail (open
+// only on an explicit `true`) has the last word on who is listed here.
+const candidates = (await getActiveTeams().catch(() => [])).filter((team) => team.openForPlayers);
+const open = (await Promise.all(candidates.map(async (team) => ({ team, detail: await getTeamDetail(team.directusId) }))))
+  .flatMap(({ team, detail }) => (detail?.openForPlayers ? [{ team, wanted: recruitingKeys(detail) }] : []))
+  .sort((a, b) => a.team.order - b.team.order);
+const sports = [
+  { sport: 'volleyball', key: 'navVolleyball', teams: open.filter((o) => o.team.sport === 'volleyball') },
+  { sport: 'basketball', key: 'navBasketball', teams: open.filter((o) => o.team.sport === 'basketball') },
+].filter((s) => s.teams.length > 0);
+---
+<PageLayout
+  title={t(locale, 'clubOffenePositionenMetaTitle')}
+  titleKey="clubOffenePositionenMetaTitle"
+  description={t(locale, 'clubOffenePositionenMetaDescription')}
+  descriptionKey="clubOffenePositionenMetaDescription"
+  locale={locale}
+  pageTitle={t(locale, 'openPositionsTitle')}
+  pageTitleKey="openPositionsTitle"
+  pageSubtitle={t(locale, 'openPositionsSubtitle')}
+  pageSubtitleKey="openPositionsSubtitle"
+>
+  {sports.map(({ sport, key, teams }) => (
+    <section class="section">
+      <div class="container">
+        <SectionHeader title={t(locale, key)} titleKey={key} />
+        <div class="grid grid-3">
+          {teams.map(({ team, wanted }) => (
+            <div>
+              <TeamCard team={team} locale={locale} basePath={`/${sport}`} moreText={t(locale, 'vbMore')} moreTextKey="vbMore" />
+              {wanted.length > 0 && (
+                <p class="mt-sm">
+                  <strong><span data-i18n="teamTrialLookingFor">{t(locale, 'teamTrialLookingFor')}</span>: </strong>
+                  {wanted.map((k, i) => <>{i > 0 && ', '}<span data-i18n={k}>{t(locale, k)}</span></>)}
+                </p>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  ))}
+  {sports.length === 0 && (
+    <section class="section">
+      <div class="container"><p data-i18n="openPositionsNone">{t(locale, 'openPositionsNone')}</p></div>
+    </section>
+  )}
+
+  <CTA
+    title={t(locale, 'openPositionsRolesTitle')}
+    titleKey="openPositionsRolesTitle"
+    text={t(locale, 'openPositionsRolesText')}
+    textKey="openPositionsRolesText"
+    buttonLabel={t(locale, 'navContact')}
+    buttonLabelKey="navContact"
+    buttonHref="/club/kontakt"
+  />
+</PageLayout>

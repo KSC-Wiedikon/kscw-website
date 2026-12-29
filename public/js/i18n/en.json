@@ -1201,5 +1201,13 @@
   "seasonsSetsLost": "Sets lost",
   "seasonsPointsWon": "Points won",
   "seasonsPointsLost": "Points lost",
-  "seasonsOther": "Club derby or draw"
+  "seasonsOther": "Club derby or draw",
+  "navOpenPositions": "Open positions",
+  "openPositionsTitle": "Open positions",
+  "openPositionsSubtitle": "These teams are looking for new members",
+  "openPositionsNone": "No team has reported a free spot at the moment. Write to us anyway and we will help you.",
+  "openPositionsRolesTitle": "Help out in the club",
+  "openPositionsRolesText": "Would you like to coach a team, referee games, keep score or work on the board? Tell us what interests you.",
+  "clubOffenePositionenMetaTitle": "Open positions — KSC Wiedikon",
+  "clubOffenePositionenMetaDescription": "Which KSC Wiedikon volleyball and basketball teams are looking for new members, and how you can help out in the club."
 }

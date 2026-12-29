@@ -9,6 +9,7 @@ const pagesToCheck: Array<[string, Lang]> = [
   ['/', 'en'],
   ['/club/ueber-uns', 'de'],
   ['/club/saisons', 'de'],
+  ['/club/offene-positionen', 'de'],
   ['/volleyball/', 'de'],
   ['/basketball/', 'de'],
   ['/weiteres/kalender', 'de'],

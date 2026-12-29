@@ -247,9 +247,16 @@ const nameParts = (m: BoardMember) => {
     z-index: 1;
   }
 
+  /* With a bottom tier the drop runs on between the cards to meet its line. */
+  .org-tier-ressorts:not(:last-child)::before {
+    height: auto;
+    bottom: 0;
+  }
+
   /* Horizontal trunk above ressorts: each card draws its own segment,
      extended into the side gaps by half so neighbours' segments meet
-     without visible breaks. First/last child stop at their own centre. */
+     without visible breaks. The outermost cards stop at their own centre; each
+     branch has its own first/last child, so name the branch too. */
   .org-tier-ressorts .org-card::before {
     content: "";
     position: absolute;
@@ -260,11 +267,11 @@ const nameParts = (m: BoardMember) => {
     background: var(--org-line-color);
     z-index: 1;
   }
-  .org-tier-ressorts .org-card:first-child::before {
+  .org-branch-left .org-card:first-child::before {
     left: 50%;
     right: calc(var(--org-gap-h) / -2);
   }
-  .org-tier-ressorts .org-card:last-child::before {
+  .org-branch-right .org-card:last-child::before {
     left: calc(var(--org-gap-h) / -2);
     right: 50%;
   }

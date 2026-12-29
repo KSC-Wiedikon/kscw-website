@@ -146,14 +146,14 @@ const nameParts = (m: BoardMember) => {
   .org-card {
     background: var(--org-card-bg);
     color: var(--org-card-color);
-    padding: var(--space-md) var(--space-lg);
+    padding: var(--space-md) var(--space-sm);
     /* svrz page-card finish on the brand-blue tile: rounded-2xl + card shadow. */
     border-radius: var(--radius-2xl);
     box-shadow: var(--shadow-card);
     text-align: center;
     width: 200px;
     min-width: 0;
-    min-height: 240px;
+    min-height: 200px;
     position: relative;
     z-index: 2;
     display: flex;
@@ -162,11 +162,13 @@ const nameParts = (m: BoardMember) => {
     justify-content: center;
     gap: 0.25rem;
   }
-  /* Grid stretches all ressort cards to the tallest one's height; push the
-     name to the bottom of its card so all names align on the same baseline
-     regardless of how many lines the role label wraps to. */
-  .org-tier-ressorts .org-name {
-    margin-top: auto;
+  /* Every ressort title takes the space of the longest one, so photos and names
+     line up across the row while the block stays centred in its card. */
+  .org-tier-ressorts .org-role {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(var(--org-role-lines, 2) * 1.3em);
   }
 
   .org-avatar,
@@ -313,6 +315,7 @@ const nameParts = (m: BoardMember) => {
     .org-chart {
       --org-gap-v: var(--space-md);
       --org-gap-h: var(--space-md);
+      --org-role-lines: 3;
       max-width: 480px;
     }
 
@@ -322,7 +325,7 @@ const nameParts = (m: BoardMember) => {
       width: 160px;
       min-width: 0;
       max-width: none;
-      min-height: 200px;
+      min-height: 170px;
       gap: 0.15rem;
     }
     .org-avatar,
@@ -350,7 +353,6 @@ const nameParts = (m: BoardMember) => {
       gap: var(--space-md);
     }
     .org-tier-ressorts .org-card { height: auto; }
-    .org-tier-ressorts .org-name { margin-top: 0; }
 
 
     /* Fishbone layout: a single vertical spine runs down the center of

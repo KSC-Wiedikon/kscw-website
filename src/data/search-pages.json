@@ -39,6 +39,13 @@
     "keywords": "kontakt probetraining schnuppern schnuppertraining mitmachen anfänger einsteiger trial training contact join"
   },
   {
+    "url": "/club/offene-positionen",
+    "titleKey": "clubOffenePositionenMetaTitle",
+    "descKey": "clubOffenePositionenMetaDescription",
+    "section": "navClub",
+    "keywords": "offen gesucht freie plätze spieler spielerin trainer schiedsrichter schreiber helfer mitmachen vacancies recruiting volunteer coach referee join"
+  },
+  {
     "url": "/club/saisons",
     "titleKey": "clubSaisonsMetaTitle",
     "descKey": "clubSaisonsMetaDescription",

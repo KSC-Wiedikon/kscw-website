@@ -2,6 +2,7 @@
   "club": [
     { "address": "kscw@kscw.ch", "labelKey": "contactAddrGeneral" },
     { "address": "ksc.wiedikon@kscw.ch", "labelKey": "contactAddrClub" },
+    { "address": "board@mail.kscw.ch", "labelKey": "contactAddrBoard" },
     { "address": "finance@mail.kscw.ch", "labelKey": "contactAddrFinance" },
     { "address": "admin@wiedisync.kscw.ch", "labelKey": "contactAddrWiedisync" }
   ],
